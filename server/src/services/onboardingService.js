@@ -6,13 +6,14 @@ import crypto from "crypto";
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
 
+// Custom error handler
 const createError = (message, statusCode) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
 };
 
-// Generate a readable, unique tenant slug.
+// Generate unique tenant slug
 const generateTenantSlug = (organizationName) => {
   const baseSlug = organizationName
     .toLowerCase()
@@ -26,29 +27,42 @@ const generateTenantSlug = (organizationName) => {
   return `${baseSlug || "organization"}-${uniqueSuffix}`;
 };
 
-// Create tenant and its first administrator atomically.
+// Register organization and first administrator
 export const onboardOrganization = async ({
   organizationName,
   adminName,
   email,
   password,
 }) => {
-  // 1. Validate input
-  if (!organizationName?.trim() || !adminName?.trim() ||
-      !email?.trim() || !password) {
+  // Validate registration fields
+  if (
+    !organizationName?.trim() ||
+    !adminName?.trim() ||
+    !email?.trim() ||
+    !password
+  ) {
     throw createError("All registration fields are required", 400);
   }
 
   if (organizationName.trim().length < 2) {
-    throw createError("Organization name must contain at least 2 characters", 400);
+    throw createError(
+      "Organization name must contain at least 2 characters",
+      400
+    );
   }
 
   if (adminName.trim().length < 2) {
-    throw createError("Administrator name must contain at least 2 characters", 400);
+    throw createError(
+      "Administrator name must contain at least 2 characters",
+      400
+    );
   }
 
   if (password.length < 8) {
-    throw createError("Password must contain at least 8 characters", 400);
+    throw createError(
+      "Password must contain at least 8 characters",
+      400
+    );
   }
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -59,13 +73,25 @@ export const onboardOrganization = async ({
     throw createError("Please provide a valid email address", 400);
   }
 
-  // 2. Hash password before opening the transaction.
+  // Hash password
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  // 3. Generate tenant details.
+  // Generate secure verification token
+  const verificationToken = crypto.randomBytes(32).toString("hex");
+
+  // Store only token hash in MongoDB
+  const verificationTokenHash = crypto
+    .createHash("sha256")
+    .update(verificationToken)
+    .digest("hex");
+
+  // Verification token expires after 30 minutes
+  const verificationExpiresAt = new Date(
+    Date.now() + 30 * 60 * 1000
+  );
+
   const tenantSlug = generateTenantSlug(organizationName);
 
-  // 4. Start MongoDB transaction.
   const session = await mongoose.startSession();
 
   let createdTenant;
@@ -74,7 +100,7 @@ export const onboardOrganization = async ({
   try {
     await session.withTransaction(
       async () => {
-        // Create organization.
+        // Create tenant
         const tenant = new Tenant({
           name: organizationName.trim(),
           slug: tenantSlug,
@@ -84,7 +110,7 @@ export const onboardOrganization = async ({
 
         await tenant.save({ session });
 
-        // Create the first tenant administrator.
+        // Create first administrator
         const user = new User({
           name: adminName.trim(),
           email: normalizedEmail,
@@ -92,6 +118,11 @@ export const onboardOrganization = async ({
           tenantId: tenant._id,
           role: "admin",
           isActive: true,
+
+          // Email verification fields
+          isEmailVerified: false,
+          emailVerificationTokenHash: verificationTokenHash,
+          emailVerificationExpiresAt: verificationExpiresAt,
         });
 
         await user.save({ session });
@@ -114,15 +145,75 @@ export const onboardOrganization = async ({
         email: createdTenant.email,
         status: createdTenant.status,
       },
+
       admin: {
         id: createdUser._id,
         name: createdUser.name,
         email: createdUser.email,
         tenantId: createdUser.tenantId,
         role: createdUser.role,
+        isEmailVerified: createdUser.isEmailVerified,
       },
+
+      // Used internally by controller to send verification email
+      // Never expose this token in the API response
+      verificationToken,
     };
   } finally {
     await session.endSession();
   }
+};
+
+// Verify administrator email
+export const verifyOrganizationEmail = async (token) => {
+  // Validate token
+  if (!token || typeof token !== "string") {
+    throw createError("Verification token is required", 400);
+  }
+
+  // Generate SHA-256 hash of received token
+  const verificationTokenHash = crypto
+    .createHash("sha256")
+    .update(token)
+    .digest("hex");
+
+  // Find user and verify token, expiry, and current status
+  const verifiedUser = await User.findOneAndUpdate(
+    {
+      emailVerificationTokenHash: verificationTokenHash,
+      emailVerificationExpiresAt: { $gt: new Date() },
+      isEmailVerified: false,
+    },
+    {
+      $set: {
+        isEmailVerified: true,
+      },
+      $unset: {
+        emailVerificationTokenHash: 1,
+        emailVerificationExpiresAt: 1,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  ).select("_id name email tenantId role isEmailVerified");
+
+  // Invalid, expired, or already-used token
+  if (!verifiedUser) {
+    throw createError(
+      "Verification link is invalid, expired, or already used",
+      400
+    );
+  }
+
+  // Return verified administrator details
+  return {
+    id: verifiedUser._id,
+    name: verifiedUser.name,
+    email: verifiedUser.email,
+    tenantId: verifiedUser.tenantId,
+    role: verifiedUser.role,
+    isEmailVerified: verifiedUser.isEmailVerified,
+  };
 };

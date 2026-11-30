@@ -5,7 +5,6 @@ import mongoose from "mongoose";
 import User from "../models/User.js";
 import Tenant from "../models/Tenant.js";
 
-// Generate JWT access token
 const generateAccessToken = (user) => {
   if (!process.env.JWT_SECRET) {
     throw new Error("JWT_SECRET is not configured");
@@ -24,18 +23,16 @@ const generateAccessToken = (user) => {
   );
 };
 
-// Remove sensitive fields from user response
 const formatUser = (user) => ({
   id: user._id,
   name: user.name,
   email: user.email,
   tenantId: user.tenantId,
   role: user.role,
+  isEmailVerified: user.isEmailVerified !== false,
 });
 
-// REGISTER USER
-// This endpoint must be protected by authenticate middleware.
-// A user can only create another user inside their own tenant.
+
 export const registerUser = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
@@ -181,6 +178,13 @@ export const loginUser = async (req, res, next) => {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password",
+      });
+    }
+    if (user.isEmailVerified === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email before logging in",
+        code: "EMAIL_NOT_VERIFIED",
       });
     }
 

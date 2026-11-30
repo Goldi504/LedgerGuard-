@@ -60,12 +60,13 @@ export async function authenticate(req, res, next) {
       _id: decoded.userId,
       tenantId: decoded.tenantId,
       isActive: true,
-    }).select("_id name email tenantId role");
+    }).select("_id name email tenantId role isEmailVerified");
 
     if (!user) {
       return res.status(403).json({
         success: false,
-        message: "User account is inactive or unavailable",
+        message: "Please verify your email before accessing this resource",
+        code: "EMAIL_NOT_VERIFIED",
       });
     }
 

@@ -10,6 +10,7 @@ import authRoutes from "./routes/authRoutes.js";
 import onboardingRoutes from "./routes/onboardingRoutes.js";
 
 const app = express();
+app.use(express.urlencoded({ extended: true }));
 
 // Standard middlewares
 app.use(cors({
@@ -24,7 +25,10 @@ app.use(cors({
     'X-Request-Timestamp'
   ]
 }));
-app.use(express.json());
+app.use(express.urlencoded({
+  extended: false,
+  limit: "10kb",
+}));
 
 // Request logging in non-test mode
 if (process.env.NODE_ENV === 'production') {
