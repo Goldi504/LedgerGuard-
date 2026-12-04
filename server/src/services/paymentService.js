@@ -1,19 +1,27 @@
+
 import crypto from 'node:crypto';
 import mongoose from 'mongoose';
+
 import { Invoice } from '../models/Invoice.js';
 import { LedgerEntry } from '../models/LedgerEntry.js';
 import { acquireLock } from './lockService.js';
+
 import {
-  checkIdempotency,
-  markAsProcessing,
+  claimIdempotency,
   markAsCompleted,
   markAsFailed
 } from './idempotencyService.js';
 
-/**
- * Processes a payment with full idempotency protection, distributed locking,
- * and atomic ledger recording.
- */
+function ensureLockOwned(lock) {
+  if (lock.isLost()) {
+    const error = new Error(
+      'Payment processing lock was lost. Please retry.'
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+}
+
 export async function processPayment({
   tenantId,
   invoiceId,
@@ -23,36 +31,101 @@ export async function processPayment({
   idempotencyKey,
   actorUserId
 }) {
-  if (!tenantId) throw new Error('Tenant ID is required for payment processing');
-  if (!invoiceId) throw new Error('Invoice ID is required');
-  if (!idempotencyKey) {
-    const err = new Error('Idempotency-Key header is strictly required for payment operations');
-    err.statusCode = 400;
-    throw err;
+  // 1. Validate required input
+  if (!tenantId || !mongoose.isValidObjectId(tenantId)) {
+    const error = new Error('Valid tenant ID is required');
+    error.statusCode = 400;
+    throw error;
   }
+
+  if (!invoiceId || !mongoose.isValidObjectId(invoiceId)) {
+    const error = new Error('Valid invoice ID is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    typeof idempotencyKey !== 'string' ||
+    !idempotencyKey.trim()
+  ) {
+    const error = new Error('Idempotency-Key header is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    typeof currency !== 'string' ||
+    !/^[A-Za-z]{3}$/.test(currency)
+  ) {
+    const error = new Error(
+      'Valid three-letter currency code is required'
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const paymentAmount = Number(amount);
+  const normalizedCurrency = currency.toUpperCase();
+
+  if (
+    !Number.isSafeInteger(paymentAmount) ||
+    paymentAmount <= 0
+  ) {
+    const error = new Error(
+      'Payment amount must be a positive integer in minor units'
+    );
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    typeof paymentMethod !== 'string' ||
+    !paymentMethod.trim()
+  ) {
+    const error = new Error('Valid payment method is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const normalizedPaymentMethod = paymentMethod.trim();
+  const normalizedIdempotencyKey = idempotencyKey.trim();
 
   const payload = {
     invoiceId: String(invoiceId),
-    amount: Number(amount),
-    currency: currency.toUpperCase(),
-    paymentMethod
+    amount: paymentAmount,
+    currency: normalizedCurrency,
+    paymentMethod: normalizedPaymentMethod
   };
 
-  // 1. Acquire distributed lock on this specific invoice to prevent race conditions
   const lockKey = `lock:payment:${tenantId}:${invoiceId}`;
-  const lock = await acquireLock(lockKey, 6000);
+
+  // 2. Acquire Redis distributed lock
+  const lock = await acquireLock(lockKey, 30000);
 
   if (!lock.acquired) {
-    const err = new Error('A payment for this invoice is currently in progress. Please retry shortly.');
-    err.statusCode = 409;
-    throw err;
+    const error = new Error(
+      'A payment for this invoice is already in progress. Please retry shortly.'
+    );
+    error.statusCode = 409;
+    throw error;
   }
 
+  let idempotencyClaimed = false;
+  let claimId = null;
+  let session;
+
   try {
-    const idempotency = await checkIdempotency(tenantId, idempotencyKey, 'PROCESS_PAYMENT', payload);
+    ensureLockOwned(lock);
+
+    // 3. Claim idempotency key
+    const idempotency = await claimIdempotency(
+      tenantId,
+      normalizedIdempotencyKey,
+      'PROCESS_PAYMENT',
+      payload
+    );
 
     if (idempotency.state === 'REPLAY') {
-      // Return previously completed result with replay indicator
       return {
         ...idempotency.responseData,
         isReplay: true,
@@ -60,78 +133,95 @@ export async function processPayment({
       };
     }
 
-    if (idempotency.state === 'PROCESSING') {
-      const err = new Error(idempotency.message);
-      err.statusCode = 409;
-      throw err;
+    if (idempotency.state !== 'NEW') {
+      const error = new Error(
+        idempotency.message || 'Unable to process payment request'
+      );
+
+      error.statusCode =
+        idempotency.state === 'PROCESSING' ? 409 : 422;
+
+      throw error;
     }
 
-    if (idempotency.state === 'PAYLOAD_MISMATCH') {
-      const err = new Error(idempotency.message);
-      err.statusCode = 422;
-      throw err;
-    }
+    idempotencyClaimed = true;
+    claimId = idempotency.claimId;
 
-    // Mark key as currently processing in DB
-    await markAsProcessing(tenantId, idempotencyKey, 'PROCESS_PAYMENT', idempotency.requestHash);
+    ensureLockOwned(lock);
 
-    // 3. Find and validate Invoice
-    const invoice = await Invoice.findOne({ _id: invoiceId, tenantId });
+    // 4. Start MongoDB transaction
+    session = await mongoose.startSession();
+    session.startTransaction();
+
+    // 5. Find invoice belonging to this tenant
+    const invoice = await Invoice.findOne({
+      _id: invoiceId,
+      tenantId
+    }).session(session);
+
     if (!invoice) {
-      const err = new Error('Invoice not found or does not belong to active tenant');
-      err.statusCode = 404;
-      throw err;
+      const error = new Error(
+        'Invoice not found or does not belong to this tenant'
+      );
+      error.statusCode = 404;
+      throw error;
     }
 
     if (invoice.status === 'paid') {
-      const err = new Error(`Invoice ${invoice.invoiceNumber} is already paid in full`);
-      err.statusCode = 400;
-      throw err;
+      const error = new Error(
+        `Invoice ${invoice.invoiceNumber} is already paid`
+      );
+      error.statusCode = 400;
+      throw error;
     }
 
     if (invoice.status === 'cancelled') {
-      const err = new Error(`Cannot record payment for cancelled invoice ${invoice.invoiceNumber}`);
-      err.statusCode = 400;
-      throw err;
+      const error = new Error(
+        `Cannot pay cancelled invoice ${invoice.invoiceNumber}`
+      );
+      error.statusCode = 400;
+      throw error;
     }
 
-    const paymentAmount = Number(amount);
-    if (!Number.isInteger(paymentAmount) || paymentAmount <= 0) {
-      const err = new Error('Payment amount must be a positive integer in minor units');
-      err.statusCode = 400;
-      throw err;
-    }
-
+    // 6. Validate payment amount and currency
     if (paymentAmount !== invoice.total) {
-      const err = new Error(`Payment amount (${paymentAmount}) must match invoice total (${invoice.total})`);
-      err.statusCode = 400;
-      throw err;
+      const error = new Error(
+        `Payment amount (${paymentAmount}) must match invoice total (${invoice.total})`
+      );
+      error.statusCode = 400;
+      throw error;
     }
 
-    // 4. Atomic Execution: Update Invoice & Append to Ledger
-    const transactionId = `TXN-PAY-${Date.now()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+    if (
+      typeof invoice.currency !== 'string' ||
+      normalizedCurrency !== invoice.currency.toUpperCase()
+    ) {
+      const error = new Error(
+        'Payment currency must match invoice currency'
+      );
+      error.statusCode = 400;
+      throw error;
+    }
+
+    ensureLockOwned(lock);
+
+    const transactionId =
+      `TXN-PAY-${Date.now()}-${crypto.randomUUID()
+        .slice(0, 8)
+        .toUpperCase()}`;
+
     const paidAt = new Date();
 
-    // Try MongoDB session transaction (supports replica sets); fall back gracefully if standalone
-    let session = null;
-    try {
-      session = await mongoose.startSession();
-      session.startTransaction();
-    } catch {
-      // Replica set not active in current dev instance; proceed directly
-      if (session) session.endSession();
-      session = null;
-    }
+    // 7. Update invoice inside transaction
+    invoice.status = 'paid';
+    invoice.paidAt = paidAt;
+    invoice.paymentReference = transactionId;
 
-    try {
-      // Update invoice
-      invoice.status = 'paid';
-      invoice.paidAt = paidAt;
-      invoice.paymentReference = transactionId;
-      await invoice.save({ session });
+    await invoice.save({ session });
 
-      // Create immutable Ledger Entry
-      const [ledgerEntry] = await LedgerEntry.create([{
+    // 8. Create ledger entry inside the same transaction
+    const [ledgerEntry] = await LedgerEntry.create(
+      [{
         tenantId,
         transactionId,
         invoiceId: invoice._id,
@@ -140,49 +230,92 @@ export async function processPayment({
         amount: paymentAmount,
         currency: invoice.currency,
         status: 'completed',
-        idempotencyKey,
+        idempotencyKey: normalizedIdempotencyKey,
         metadata: {
-          paymentMethod,
+          paymentMethod: normalizedPaymentMethod,
           invoiceNumber: invoice.invoiceNumber,
           actorUserId
         }
-      }], { session });
+      }],
+      { session }
+    );
 
-      if (session) {
-        await session.commitTransaction();
+    const responseData = {
+      success: true,
+      message: 'Payment recorded successfully',
+      transactionId,
+      invoiceId: invoice._id,
+      invoiceNumber: invoice.invoiceNumber,
+      amount: paymentAmount,
+      currency: invoice.currency,
+      status: 'paid',
+      paidAt,
+      ledgerEntryId: ledgerEntry._id,
+      isReplay: false
+    };
+
+    // 9. Verify lock ownership before completing idempotency
+    ensureLockOwned(lock);
+
+    // Complete idempotency in the SAME transaction
+    await markAsCompleted(
+      tenantId,
+      normalizedIdempotencyKey,
+      claimId,
+      200,
+      responseData,
+      session
+    );
+
+    // 10. Final lock ownership check before database commit
+    ensureLockOwned(lock);
+
+    // Invoice, ledger and idempotency completion commit together
+    await session.commitTransaction();
+
+    return {
+      ...responseData,
+      statusCode: 200
+    };
+
+  } catch (error) {
+    // 11. Roll back database transaction if still active
+    if (session?.inTransaction()) {
+      try {
+        await session.abortTransaction();
+      } catch (rollbackError) {
+        console.error(
+          '[PaymentService] Transaction rollback failed:',
+          rollbackError.message
+        );
       }
-
-      const responseData = {
-        success: true,
-        message: 'Payment recorded successfully',
-        transactionId,
-        invoiceId: invoice._id,
-        invoiceNumber: invoice.invoiceNumber,
-        amount: paymentAmount,
-        currency: invoice.currency,
-        status: 'paid',
-        paidAt,
-        ledgerEntryId: ledgerEntry._id,
-        isReplay: false
-      };
-
-      // 5. Save completed response in idempotency cache
-      await markAsCompleted(tenantId, idempotencyKey, 200, responseData);
-
-      return { ...responseData, statusCode: 200 };
-
-    } catch (txErr) {
-      if (session) await session.abortTransaction();
-      throw txErr;
-    } finally {
-      if (session) session.endSession();
     }
 
-  } catch (err) {
-    await markAsFailed(tenantId, idempotencyKey, err).catch(() => {});
-    throw err;
+    // Mark only our claimed idempotency request as failed
+    // This update happens outside the aborted transaction.
+    if (idempotencyClaimed && claimId) {
+      await markAsFailed(
+        tenantId,
+        normalizedIdempotencyKey,
+        claimId,
+        error
+      ).catch((failureError) => {
+        console.error(
+          '[PaymentService] Failed to update idempotency record:',
+          failureError.message
+        );
+      });
+    }
+
+    throw error;
+
   } finally {
-    // 6. Guarantee release of distributed lock
+    // 12. Close MongoDB session
+    if (session) {
+      await session.endSession();
+    }
+
+    // 13. Stop heartbeat and release Redis lock
     await lock.release();
   }
 }

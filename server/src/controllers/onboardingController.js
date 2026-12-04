@@ -2,7 +2,9 @@
 import {
   onboardOrganization,
   verifyOrganizationEmail,
+   resendOrganizationVerification,
 } from "../services/onboardingService.js";
+import mongoose from "mongoose";
 
 import { sendVerificationEmail } from "../services/emailService.js";
 
@@ -144,3 +146,56 @@ export const verifyEmail = async (req, res, next) => {
     next(error);
   }
 };
+
+
+export const resendVerificationEmail = async (req, res, next) => {
+  try {
+    const { email, tenantId } = req.body;
+
+    if (
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof tenantId !== "string" ||
+      !mongoose.Types.ObjectId.isValid(tenantId)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid email and tenantId are required",
+      });
+    }
+
+    const result = await resendOrganizationVerification({
+      email,
+      tenantId,
+    });
+
+    if (result) {
+      try {
+        const emailResult = await sendVerificationEmail({
+          email: result.email,
+          name: result.name,
+          token: result.verificationToken,
+        });
+
+        console.log(
+          "[Onboarding] Resend verification email sent:",
+          emailResult?.id
+        );
+      } catch (emailError) {
+        console.error(
+          "[Onboarding] Resend verification email failed:",
+          emailError.message
+        );
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message:
+        "If an active, unverified administrator exists for these details, a verification email will be sent.",
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+

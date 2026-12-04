@@ -2,26 +2,29 @@ import crypto from 'node:crypto';
 import { Invoice } from '../models/Invoice.js';
 import { LedgerEntry } from '../models/LedgerEntry.js';
 import { calculateInvoiceTotals } from '../utils/money.js';
-
+import mongoose from 'mongoose';
 /**
  * Generates the next sequential invoice number for a tenant
  * Format: INV-{YEAR}-{SEQUENCE} (e.g. INV-2026-0001)
  */
+
 export async function generateInvoiceNumber(tenantId) {
   const currentYear = new Date().getFullYear();
   const prefix = `INV-${currentYear}-`;
 
-  // Find the highest existing invoice number for this tenant this year
   const latestInvoice = await Invoice.findOne({
     tenantId,
     invoiceNumber: new RegExp(`^${prefix}`)
-  }).sort({ createdAt: -1 });
+  }).sort({ invoiceNumber: -1 });
 
   let sequence = 1;
-  if (latestInvoice && latestInvoice.invoiceNumber) {
-    const parts = latestInvoice.invoiceNumber.split('-');
-    const lastSeq = parseInt(parts[parts.length - 1], 10);
-    if (!isNaN(lastSeq)) {
+
+  if (latestInvoice?.invoiceNumber) {
+    const lastSeq = Number(
+      latestInvoice.invoiceNumber.split('-').pop()
+    );
+
+    if (Number.isInteger(lastSeq) && lastSeq > 0) {
       sequence = lastSeq + 1;
     }
   }
@@ -29,9 +32,11 @@ export async function generateInvoiceNumber(tenantId) {
   return `${prefix}${String(sequence).padStart(4, '0')}`;
 }
 
+
 /**
  * Creates a new invoice with minor unit calculations and writes initial ledger entry
  */
+
 export async function createInvoice({
   tenantId,
   customerId,
@@ -48,67 +53,129 @@ export async function createInvoice({
   if (!customerId) throw new Error('Customer ID is required');
   if (!dueDate) throw new Error('Invoice due date is required');
 
-  // Compute minor-unit totals safely
-  const { itemsWithTotals, subtotal, tax, total } = calculateInvoiceTotals(items, taxRatePercent);
+  const { itemsWithTotals, subtotal, tax, total } =
+    calculateInvoiceTotals(items, taxRatePercent);
 
-  // Generate unique sequential invoice number
-  const invoiceNumber = await generateInvoiceNumber(tenantId);
+  const session = await mongoose.startSession();
 
-  // Create invoice document
-  const invoice = new Invoice({
-    tenantId,
-    invoiceNumber,
-    customerId,
-    customerName,
-    customerEmail,
-    items: itemsWithTotals,
-    subtotal,
-    taxRatePercent,
-    tax,
-    total,
-    currency: currency.toUpperCase(),
-    dueDate: new Date(dueDate),
-    status: 'pending',
-    notes,
-    createdBy
-  });
+  try {
+    let savedInvoice;
 
-  const savedInvoice = await invoice.save();
+    await session.withTransaction(async () => {
+      const invoiceNumber = await generateInvoiceNumber(tenantId);
 
-  // Create initial ledger audit record
-  const transactionId = `TXN-INV-${Date.now()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-  await LedgerEntry.create({
-    tenantId,
-    transactionId,
-    invoiceId: savedInvoice._id,
-    customerId,
-    type: 'INVOICE_CREATED',
-    amount: total,
-    currency: savedInvoice.currency,
-    status: 'completed',
-    metadata: {
-      invoiceNumber,
-      itemCount: items.length,
-      dueDate: savedInvoice.dueDate
-    }
-  });
+      const invoice = new Invoice({
+        tenantId,
+        invoiceNumber,
+        customerId,
+        customerName,
+        customerEmail,
+        items: itemsWithTotals,
+        subtotal,
+        taxRatePercent,
+        tax,
+        total,
+        currency: currency.toUpperCase(),
+        dueDate: new Date(dueDate),
+        status: 'pending',
+        notes,
+        createdBy
+      });
 
-  return savedInvoice;
+      savedInvoice = await invoice.save({ session });
+
+      const transactionId =
+        `TXN-INV-${Date.now()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+
+      await LedgerEntry.create(
+        [{
+          tenantId,
+          transactionId,
+          invoiceId: savedInvoice._id,
+          customerId,
+          type: 'INVOICE_CREATED',
+          amount: total,
+          currency: savedInvoice.currency,
+          status: 'completed',
+          metadata: {
+            invoiceNumber,
+            itemCount: items.length,
+            dueDate: savedInvoice.dueDate
+          }
+        }],
+        { session }
+      );
+    });
+
+    return savedInvoice;
+  } finally {
+    await session.endSession();
+  }
 }
+
 
 /**
  * Retrieves invoices scoped strictly to the requesting tenant
  */
-export async function getInvoices(tenantId, { status, customerId, page = 1, limit = 20 } = {}) {
+
+export async function getInvoices(
+  tenantId,
+  { status, customerId, page = 1, limit = 20 } = {}
+) {
+  if (!tenantId) {
+    const error = new Error('Tenant ID is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const parsedPage = Number(page);
+  const parsedLimit = Number(limit);
+
+  if (!Number.isInteger(parsedPage) || parsedPage < 1) {
+    const error = new Error('Page must be a positive integer');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    !Number.isInteger(parsedLimit) ||
+    parsedLimit < 1 ||
+    parsedLimit > 100
+  ) {
+    const error = new Error('Limit must be between 1 and 100');
+    error.statusCode = 400;
+    throw error;
+  }
+
+
+  const allowedTransitions = {
+    draft: ['pending', 'cancelled'],
+    pending: ['paid', 'overdue', 'cancelled'],
+    overdue: ['paid', 'cancelled'],
+    paid: [], // Paid invoices require a separate reversal process
+    cancelled: []
+  };
+
+
+  if (status && !allowedStatuses.includes(status)) {
+    const error = new Error('Invalid invoice status');
+    error.statusCode = 400;
+    throw error;
+  }
+
   const query = { tenantId };
 
   if (status) query.status = status;
   if (customerId) query.customerId = customerId;
 
-  const skip = (Math.max(1, page) - 1) * limit;
+  const skip = (parsedPage - 1) * parsedLimit;
 
   const [invoices, totalCount] = await Promise.all([
-    Invoice.find(query).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
+    Invoice.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parsedLimit),
+
     Invoice.countDocuments(query)
   ]);
 
@@ -116,12 +183,13 @@ export async function getInvoices(tenantId, { status, customerId, page = 1, limi
     invoices,
     pagination: {
       total: totalCount,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(totalCount / limit)
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages: Math.ceil(totalCount / parsedLimit)
     }
   };
 }
+
 
 /**
  * Gets a single invoice scoped strictly to the requesting tenant

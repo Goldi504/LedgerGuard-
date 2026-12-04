@@ -4,16 +4,68 @@ import { Invoice } from '../models/Invoice.js';
 /**
  * Retrieves audit ledger transactions scoped strictly to tenant
  */
-export async function getLedgerEntries(tenantId, { type, invoiceId, page = 1, limit = 20 } = {}) {
+
+export async function getLedgerEntries(
+  tenantId,
+  { type, invoiceId, page = 1, limit = 20 } = {}
+) {
+  if (!tenantId || !mongoose.isValidObjectId(tenantId)) {
+    const error = new Error('Valid tenant ID is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const parsedPage = Number(page);
+  const parsedLimit = Number(limit);
+
+  if (!Number.isInteger(parsedPage) || parsedPage < 1) {
+    const error = new Error('Page must be a positive integer');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    !Number.isInteger(parsedLimit) ||
+    parsedLimit < 1 ||
+    parsedLimit > 100
+  ) {
+    const error = new Error('Limit must be between 1 and 100');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const allowedTypes = [
+    'INVOICE_CREATED',
+    'PAYMENT_RECEIVED',
+    'REFUND_ISSUED',
+    'PAYMENT_REVERSED'
+  ];
+
+  if (type && !allowedTypes.includes(type)) {
+    const error = new Error('Invalid ledger transaction type');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (invoiceId && !mongoose.isValidObjectId(invoiceId)) {
+    const error = new Error('Invalid invoice ID');
+    error.statusCode = 400;
+    throw error;
+  }
+
   const query = { tenantId };
 
   if (type) query.type = type;
   if (invoiceId) query.invoiceId = invoiceId;
 
-  const skip = (Math.max(1, page) - 1) * limit;
+  const skip = (parsedPage - 1) * parsedLimit;
 
   const [entries, totalCount] = await Promise.all([
-    LedgerEntry.find(query).sort({ createdAt: -1 }).skip(skip).limit(Number(limit)),
+    LedgerEntry.find(query)
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(parsedLimit),
+
     LedgerEntry.countDocuments(query)
   ]);
 
@@ -21,12 +73,13 @@ export async function getLedgerEntries(tenantId, { type, invoiceId, page = 1, li
     entries,
     pagination: {
       total: totalCount,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(totalCount / limit)
+      page: parsedPage,
+      limit: parsedLimit,
+      totalPages: Math.ceil(totalCount / parsedLimit)
     }
   };
 }
+
 
 /**
  * Calculates tenant financial summary / dashboard KPIs

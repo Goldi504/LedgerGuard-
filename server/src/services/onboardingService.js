@@ -205,3 +205,66 @@ export const verifyOrganizationEmail = async (token) => {
   };
 };
 
+
+export const resendOrganizationVerification = async ({ email, tenantId }) => {
+  if (
+    typeof email !== "string" ||
+    !email.trim() ||
+    typeof tenantId !== "string" ||
+    !mongoose.Types.ObjectId.isValid(tenantId)
+  ) {
+    throw createError("Valid email and tenantId are required", 400);
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  const tenant = await Tenant.findOne({
+    _id: tenantId,
+    status: "active",
+  }).select("_id");
+
+  if (!tenant) {
+    return null;
+  }
+
+  const verificationToken = crypto.randomBytes(32).toString("hex");
+
+  const verificationTokenHash = crypto
+    .createHash("sha256")
+    .update(verificationToken)
+    .digest("hex");
+
+  const verificationExpiresAt = new Date(
+    Date.now() + 30 * 60 * 1000
+  );
+
+  const user = await User.findOneAndUpdate(
+    {
+      email: normalizedEmail,
+      tenantId: tenant._id,
+      role: "admin",
+      isActive: true,
+      isEmailVerified: false,
+    },
+    {
+      $set: {
+        emailVerificationTokenHash: verificationTokenHash,
+        emailVerificationExpiresAt: verificationExpiresAt,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  ).select("name email");
+
+  if (!user) {
+    return null;
+  }
+
+  return {
+    name: user.name,
+    email: user.email,
+    verificationToken,
+  };
+};

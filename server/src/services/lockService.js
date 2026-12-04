@@ -1,11 +1,7 @@
+
 import crypto from 'node:crypto';
 import { getRedisClient } from '../config/redis.js';
 
-const inMemoryLocks = new Map();
-
-// In-memory fallback lock map for environments without an active Redis instance
-
-// Lua script to safely release Redis lock only if the token matches
 const RELEASE_LOCK_LUA = `
 if redis.call("get", KEYS[1]) == ARGV[1] then
   return redis.call("del", KEYS[1])
@@ -14,85 +10,159 @@ else
 end
 `;
 
+const RENEW_LOCK_LUA = `
+if redis.call("get", KEYS[1]) == ARGV[1] then
+  return redis.call("pexpire", KEYS[1], ARGV[2])
+else
+  return 0
+end
+`;
+
 /**
- * Acquires a distributed lock using Redis (with seamless in-memory fallback)
- * @param {string} lockKey - Unique identifier for the locked resource
- * @param {number} ttlMs - Lock time-to-live in milliseconds (default: 5000ms)
- * @returns {Promise<{ acquired: boolean, token: string|null, release: Function }>}
+ * Acquires a distributed Redis lock and automatically renews it.
  */
-export async function acquireLock(lockKey, ttlMs = 5000) {
-  const token = crypto.randomUUID();
+export async function acquireLock(lockKey, ttlMs = 30000) {
+  if (!lockKey || !Number.isInteger(ttlMs) || ttlMs <= 0) {
+    const error = new Error('Valid lock key and TTL are required');
+    error.statusCode = 400;
+    throw error;
+  }
+
   const { client, isConnected } = getRedisClient();
 
-  if (isConnected() && client) {
-    try {
-      // SET resource token NX PX ttlMs
-      const result = await client.set(lockKey, token, 'PX', ttlMs, 'NX');
-      if (result === 'OK') {
-        return {
-          acquired: true,
-          token,
-          release: async () => releaseLock(lockKey, token)
-        };
-      }
-      return { acquired: false, token: null, release: async () => {} };
-    } catch (err) {
-      console.warn(`[LockService] Redis lock failed (${err.message}). Falling back to in-memory lock.`);
+  if (!client || !isConnected()) {
+    const error = new Error(
+      'Payment processing is temporarily unavailable because Redis is not connected'
+    );
+    error.statusCode = 503;
+    throw error;
+  }
+
+  const token = crypto.randomUUID();
+
+  try {
+    const result = await client.set(
+      lockKey,
+      token,
+      'PX',
+      ttlMs,
+      'NX'
+    );
+
+    if (result !== 'OK') {
+      return {
+        acquired: false,
+        token: null,
+        isLost: () => false,
+        release: async () => false
+      };
     }
+
+    let lockLost = false;
+    let released = false;
+    let renewing = false;
+
+    // Renew the lock every one-third of its TTL.
+    const renewalInterval = Math.max(1000, Math.floor(ttlMs / 3));
+
+    const renewalTimer = setInterval(async () => {
+      if (released || lockLost || renewing) return;
+
+      renewing = true;
+
+      try {
+        const { client: redisClient, isConnected: connected } =
+          getRedisClient();
+
+        if (!redisClient || !connected()) {
+          lockLost = true;
+          return;
+        }
+
+        const renewed = await redisClient.eval(
+          RENEW_LOCK_LUA,
+          1,
+          lockKey,
+          token,
+          ttlMs
+        );
+
+        if (renewed !== 1) {
+          lockLost = true;
+          console.error('[LockService] Lock ownership lost:', lockKey);
+        }
+      } catch (err) {
+        lockLost = true;
+        console.error(
+          '[LockService] Lock renewal failed:',
+          err.message
+        );
+      } finally {
+        renewing = false;
+      }
+    }, renewalInterval);
+
+    // Do not keep the Node.js process alive only for this timer.
+    renewalTimer.unref?.();
+
+    return {
+      acquired: true,
+      token,
+
+      // Payment service can check whether the lock is still owned.
+      isLost: () => lockLost,
+
+      // Stop renewal and release only if the token still matches.
+      release: async () => {
+        if (released) return false;
+
+        released = true;
+        clearInterval(renewalTimer);
+
+        // Wait for an active renewal operation to finish.
+        while (renewing) {
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+
+        return releaseLock(lockKey, token);
+      }
+    };
+  } catch (err) {
+    const error = new Error(
+      'Unable to acquire payment lock. Please retry shortly.'
+    );
+    error.statusCode = 503;
+    throw error;
   }
-
-  // --- In-Memory Fallback ---
-  const existing = inMemoryLocks.get(lockKey);
-  const now = Date.now();
-
-  if (existing && existing.expiresAt > now) {
-    // Lock already held
-    return { acquired: false, token: null, release: async () => {} };
-  }
-
-  // Set in-memory lock with expiry
-  const timeoutId = setTimeout(() => {
-    inMemoryLocks.delete(lockKey);
-  }, ttlMs);
-
-  inMemoryLocks.set(lockKey, {
-    token,
-    expiresAt: now + ttlMs,
-    timeoutId
-  });
-
-  return {
-    acquired: true,
-    token,
-    release: async () => releaseLock(lockKey, token)
-  };
 }
 
 /**
- * Safely releases a distributed lock using atomic token comparison
- * @param {string} lockKey 
- * @param {string} token 
- * @returns {Promise<boolean>}
+ * Releases a lock only when its ownership token matches.
  */
 export async function releaseLock(lockKey, token) {
+  if (!lockKey || !token) return false;
+
   const { client, isConnected } = getRedisClient();
 
-  if (isConnected() && client) {
-    try {
-      const res = await client.eval(RELEASE_LOCK_LUA, 1, lockKey, token);
-      return res === 1;
-    } catch (err) {
-      console.warn(`[LockService] Redis release lock error: ${err.message}`);
-    }
+  if (!client || !isConnected()) {
+    // Redis will remove the lock automatically after its TTL.
+    return false;
   }
 
-  // --- In-Memory Fallback ---
-  const existing = inMemoryLocks.get(lockKey);
-  if (existing && existing.token === token) {
-    clearTimeout(existing.timeoutId);
-    inMemoryLocks.delete(lockKey);
-    return true;
-  }
+  try {
+    const result = await client.eval(
+      RELEASE_LOCK_LUA,
+      1,
+      lockKey,
+      token
+    );
 
-  return false;
+    return result === 1;
+  } catch (err) {
+    console.warn(
+      '[LockService] Unable to release Redis lock:',
+      err.message
+    );
+    return false;
+  }
 }
