@@ -1,69 +1,86 @@
-import Redis from 'ioredis';
+
+import Redis from "ioredis";
 
 let redisClient = null;
 let isConnected = false;
 
-/**
- * Initializes or returns Redis connection
- */
 export function getRedisClient() {
   if (redisClient) {
-    return { client: redisClient, isConnected: () => isConnected };
+    return {
+      client: redisClient,
+      isConnected: () => isConnected,
+    };
   }
 
-  // Only connect if REDIS_URL is explicitly provided or enabled
   const redisUrl = process.env.REDIS_URL;
 
-  // In test environment or when explicitly disabled, default to fallback
-  if (process.env.NODE_ENV === 'test' || !redisUrl) {
-    return { client: null, isConnected: () => false };
+  if (process.env.NODE_ENV === "test" || !redisUrl) {
+    return {
+      client: null,
+      isConnected: () => false,
+    };
   }
 
   try {
     redisClient = new Redis(redisUrl, {
       maxRetriesPerRequest: 1,
       retryStrategy(times) {
-        if (times > 2) return null; // Stop retrying quickly to use fallback
-        return 500;
+        if (times > 5) return null;
+        return Math.min(times * 1000, 5000);
       },
       lazyConnect: true,
-      enableOfflineQueue: false
+      enableOfflineQueue: false,
+      connectTimeout: 10000,
     });
 
-    redisClient.on('connect', () => {
+    redisClient.on("connect", () => {
+      console.log("[Redis] Connection established");
+    });
+
+    redisClient.on("ready", () => {
       isConnected = true;
-      console.log(`[Redis] Connected successfully to ${redisUrl}`);
+      console.log("[Redis] Ready to accept commands");
     });
 
-    redisClient.on('error', (err) => {
+    redisClient.on("error", (error) => {
       isConnected = false;
-      if (err.code !== 'ECONNREFUSED' && err.code !== 'EACCES') {
-        console.warn(`[Redis] Notice: ${err.message}`);
-      }
+      console.error("[Redis] Connection error:", error.message);
     });
 
-    redisClient.connect().catch(() => {
+    redisClient.on("close", () => {
       isConnected = false;
+      console.warn("[Redis] Connection closed");
     });
 
-  } catch {
+    redisClient.on("end", () => {
+      isConnected = false;
+      console.warn("[Redis] Connection ended");
+    });
+
+    redisClient.connect().catch((error) => {
+      isConnected = false;
+      console.error("[Redis] Initial connection failed:", error.message);
+    });
+  } catch (error) {
     redisClient = null;
     isConnected = false;
+    console.error("[Redis] Initialization failed:", error.message);
   }
 
-  return { client: redisClient, isConnected: () => isConnected };
+  return {
+    client: redisClient,
+    isConnected: () => isConnected,
+  };
 }
 
-/**
- * Disconnects Redis client cleanly (used in test teardown)
- */
 export async function disconnectRedis() {
   if (redisClient) {
     try {
       await redisClient.quit();
-    } catch {
-      // Ignore force close
+    } catch (error) {
+      console.error("[Redis] Shutdown error:", error.message);
     }
+
     redisClient = null;
     isConnected = false;
   }

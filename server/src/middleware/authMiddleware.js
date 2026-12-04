@@ -70,6 +70,14 @@ export async function authenticate(req, res, next) {
       });
     }
 
+    if (user.isEmailVerified === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Please verify your email before accessing this resource",
+        code: "EMAIL_NOT_VERIFIED",
+      });
+    }
+
     req.user = {
       userId: user._id.toString(),
       _id: user._id,

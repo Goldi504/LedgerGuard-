@@ -1,5 +1,9 @@
+
 import mongoose from "mongoose";
 
+/**
+ * Connect to MongoDB with robust pooling and error handling
+ */
 export async function connectDB() {
   const uri = process.env.MONGODB_URI;
 
@@ -7,14 +11,6 @@ export async function connectDB() {
     throw new Error("MONGODB_URI is not configured");
   }
 
-import mongoose from 'mongoose';
-
-/**
- * Connect to MongoDB with robust pooling and error handling
- */
-export async function connectDB() {
-  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/ledgerguard';
-  
   try {
     const conn = await mongoose.connect(uri, {
       maxPoolSize: 20,
@@ -23,7 +19,7 @@ export async function connectDB() {
     });
 
     console.log(
-      `[MongoDB] Connected: ${conn.connection.host}`
+      `[MongoDB] Connected successfully: ${conn.connection.host}`
     );
 
     console.log(
@@ -38,16 +34,13 @@ export async function connectDB() {
   } catch (error) {
     console.error("[MongoDB] Connection failed:", error.message);
     throw error;
-    console.log(`[MongoDB] Connected successfully to host: ${conn.connection.host}, database: ${conn.connection.name}`);
-    return conn;
-  } catch (err) {
-    console.error(`[MongoDB] Connection error: ${err.message}`);
-    // Do not crash server in dev mode if DB is not up yet; allow retry
-    return null;
   }
 }
 
+/**
+ * Disconnect MongoDB
+ */
 export async function disconnectDB() {
   await mongoose.disconnect();
-}
+  console.log("[MongoDB] Disconnected successfully");
 }

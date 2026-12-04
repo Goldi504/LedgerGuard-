@@ -1,4 +1,3 @@
-
 import express from "express";
 
 import {
@@ -17,14 +16,8 @@ router.post(
   registerOrganization
 );
 
-router.get(
-  "/verify-email",
-  showEmailVerificationPage
-);
+router.get("/verify-email", showEmailVerificationPage);
 
-router.post(
-  "/verify-email",
-  verifyEmail
-);
+router.post("/verify-email", verifyEmail);
 
 export default router;

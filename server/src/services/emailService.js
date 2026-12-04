@@ -90,5 +90,8 @@ This link expires in 30 minutes and can only be used once.
     throw new Error(`Resend email failed: ${error.message}`);
   }
 
+  console.log("[Email] Verification email accepted by Resend");
+  console.log("[Email] Resend Email ID:", data?.id);
+
   return data;
 };

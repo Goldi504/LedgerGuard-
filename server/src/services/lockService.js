@@ -4,7 +4,6 @@ import { getRedisClient } from '../config/redis.js';
 const inMemoryLocks = new Map();
 
 // In-memory fallback lock map for environments without an active Redis instance
-const inMemoryLocks = new Map();
 
 // Lua script to safely release Redis lock only if the token matches
 const RELEASE_LOCK_LUA = `

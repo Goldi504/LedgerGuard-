@@ -1,8 +1,6 @@
 
-import { Router } from 'express';
 
 import { authenticate } from '../middleware/authMiddleware.js';
-import { extractTenantContext } from '../middleware/tenantContext.js';
 
 import { Router } from 'express';
 import { extractTenantContext } from '../middleware/tenantContext.js';

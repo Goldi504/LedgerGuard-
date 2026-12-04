@@ -6,14 +6,12 @@ import crypto from "crypto";
 import Tenant from "../models/Tenant.js";
 import User from "../models/User.js";
 
-// Custom error handler
 const createError = (message, statusCode) => {
   const error = new Error(message);
   error.statusCode = statusCode;
   return error;
 };
 
-// Generate unique tenant slug
 const generateTenantSlug = (organizationName) => {
   const baseSlug = organizationName
     .toLowerCase()
@@ -27,14 +25,13 @@ const generateTenantSlug = (organizationName) => {
   return `${baseSlug || "organization"}-${uniqueSuffix}`;
 };
 
-// Register organization and first administrator
 export const onboardOrganization = async ({
   organizationName,
   adminName,
   email,
   password,
 }) => {
-  // Validate registration fields
+  // Validate registration fields.
   if (
     !organizationName?.trim() ||
     !adminName?.trim() ||
@@ -66,26 +63,24 @@ export const onboardOrganization = async ({
   }
 
   const normalizedEmail = email.trim().toLowerCase();
-
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(normalizedEmail)) {
     throw createError("Please provide a valid email address", 400);
   }
 
-  // Hash password
+  // Hash the password before opening the transaction.
   const hashedPassword = await bcrypt.hash(password, 12);
 
-  // Generate secure verification token
+  // Generate a cryptographically secure verification token.
   const verificationToken = crypto.randomBytes(32).toString("hex");
 
-  // Store only token hash in MongoDB
+  // Store only the SHA-256 hash in MongoDB.
   const verificationTokenHash = crypto
     .createHash("sha256")
     .update(verificationToken)
     .digest("hex");
 
-  // Verification token expires after 30 minutes
   const verificationExpiresAt = new Date(
     Date.now() + 30 * 60 * 1000
   );
@@ -100,7 +95,6 @@ export const onboardOrganization = async ({
   try {
     await session.withTransaction(
       async () => {
-        // Create tenant
         const tenant = new Tenant({
           name: organizationName.trim(),
           slug: tenantSlug,
@@ -110,7 +104,6 @@ export const onboardOrganization = async ({
 
         await tenant.save({ session });
 
-        // Create first administrator
         const user = new User({
           name: adminName.trim(),
           email: normalizedEmail,
@@ -119,7 +112,7 @@ export const onboardOrganization = async ({
           role: "admin",
           isActive: true,
 
-          // Email verification fields
+          // First administrator must verify their email.
           isEmailVerified: false,
           emailVerificationTokenHash: verificationTokenHash,
           emailVerificationExpiresAt: verificationExpiresAt,
@@ -145,7 +138,6 @@ export const onboardOrganization = async ({
         email: createdTenant.email,
         status: createdTenant.status,
       },
-
       admin: {
         id: createdUser._id,
         name: createdUser.name,
@@ -155,8 +147,8 @@ export const onboardOrganization = async ({
         isEmailVerified: createdUser.isEmailVerified,
       },
 
-      // Used internally by controller to send verification email
-      // Never expose this token in the API response
+      // Internal value: controller uses it to send the email.
+      // Never send this token in the API response.
       verificationToken,
     };
   } finally {
@@ -164,25 +156,26 @@ export const onboardOrganization = async ({
   }
 };
 
-// Verify administrator email
+
+
 export const verifyOrganizationEmail = async (token) => {
-  // Validate token
   if (!token || typeof token !== "string") {
-    throw createError("Verification token is required", 400);
+    throw createError("Invalid verification token", 400);
   }
 
-  // Generate SHA-256 hash of received token
+  // Generate hash of the received token.
   const verificationTokenHash = crypto
     .createHash("sha256")
     .update(token)
     .digest("hex");
 
-  // Find user and verify token, expiry, and current status
+  // Atomically verify and consume the token.
   const verifiedUser = await User.findOneAndUpdate(
     {
       emailVerificationTokenHash: verificationTokenHash,
       emailVerificationExpiresAt: { $gt: new Date() },
       isEmailVerified: false,
+      isActive: true,
     },
     {
       $set: {
@@ -197,23 +190,18 @@ export const verifyOrganizationEmail = async (token) => {
       new: true,
       runValidators: true,
     }
-  ).select("_id name email tenantId role isEmailVerified");
+  );
 
-  // Invalid, expired, or already-used token
   if (!verifiedUser) {
     throw createError(
-      "Verification link is invalid, expired, or already used",
+      "Verification link is invalid, expired or already used",
       400
     );
   }
 
-  // Return verified administrator details
   return {
-    id: verifiedUser._id,
-    name: verifiedUser.name,
-    email: verifiedUser.email,
-    tenantId: verifiedUser.tenantId,
-    role: verifiedUser.role,
-    isEmailVerified: verifiedUser.isEmailVerified,
+    success: true,
+    message: "Email verified successfully",
   };
 };
+
