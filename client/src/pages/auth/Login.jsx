@@ -1,13 +1,11 @@
-
 import { useRef, useState } from "react";
 
 import {
   Mail,
   LockKeyhole,
   Building2,
-  ArrowRight,
-  Eye,
-  EyeOff,
+  ShieldCheck,
+  MailCheck,
 } from "lucide-react";
 
 import {
@@ -18,38 +16,43 @@ import {
 
 import toast from "react-hot-toast";
 
-import AuthLayout from "../../components/layout/AuthLayout";
-import Input from "../../components/common/Input";
-import Button from "../../components/common/Button";
+import AuthLayout, {
+  AuthHeading,
+  AuthField,
+  AuthSubmit,
+} from "../../components/layout/AuthLayout";
 
 import { useAuth } from "../../context/AuthContext";
 
-const Login = () => {
+// ==========================================
+// LOGIN COMPONENT
+// ==========================================
+
+export default function Login() {
   const { user, login } = useAuth();
 
   const navigate = useNavigate();
 
   const submitting = useRef(false);
 
-  // ==========================================
-  // STATE MANAGEMENT
-  // ==========================================
-
-  const [loading, setLoading] = useState(false);
-
-  const [showPassword, setShowPassword] =
+  const [loading, setLoading] =
     useState(false);
 
-  const [form, setForm] = useState({
+  // ========================================
+  // FORM STATE
+  // ========================================
+
+  const [form, setForm] = useState(() => ({
     email: "",
     password: "",
     tenantId:
-      localStorage.getItem("lg_last_tenant") || "",
-  });
+      localStorage.getItem("lg_last_tenant") ||
+      "",
+  }));
 
-  // ==========================================
-  // HANDLE INPUT CHANGES
-  // ==========================================
+  // ========================================
+  // HANDLE FORM CHANGES
+  // ========================================
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -60,35 +63,37 @@ const Login = () => {
     }));
   };
 
-  // ==========================================
-  // HANDLE LOGIN
-  // ==========================================
+  // ========================================
+  // HANDLE LOGIN REQUEST
+  // ========================================
 
-  const handleSubmit = async (e) => {
+  async function handleSubmit(e) {
     e.preventDefault();
-
-    // Prevent duplicate login requests.
 
     if (submitting.current) return;
 
-    const email = form.email.trim().toLowerCase();
+    const email = form.email
+      .trim()
+      .toLowerCase();
 
     const tenantId = form.tenantId.trim();
 
     const password = form.password;
 
-    // Validate required fields.
+    // Validate required fields
 
     if (!email || !password || !tenantId) {
-      toast.error("Please fill in all required fields");
-      return;
+      return toast.error(
+        "Please fill in all required fields"
+      );
     }
 
-    // Validate MongoDB organization ID.
+    // Validate organization ID
 
     if (!/^[a-fA-F0-9]{24}$/.test(tenantId)) {
-      toast.error("Please enter a valid organization ID");
-      return;
+      return toast.error(
+        "Please enter a valid organization ID"
+      );
     }
 
     submitting.current = true;
@@ -96,72 +101,81 @@ const Login = () => {
     setLoading(true);
 
     try {
+
       await login({
         email,
         password,
         tenantId,
       });
 
-      // Remember organization ID for future login.
+      // Remember organization ID
 
-      localStorage.setItem(
-        "lg_last_tenant",
-        tenantId
+      try {
+        localStorage.setItem(
+          "lg_last_tenant",
+          tenantId
+        );
+      } catch {
+        // Login can still succeed.
+      }
+
+      toast.success(
+        "Welcome to LedgerGuard"
       );
 
-      toast.success("Welcome to LedgerGuard");
+      navigate("/", {
+        replace: true,
+      });
 
-      navigate("/", { replace: true });
     } catch (error) {
+
       toast.error(
-        error.message || "Unable to sign in. Please try again."
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to sign in. Please try again."
       );
+
     } finally {
+
       submitting.current = false;
 
       setLoading(false);
-    }
-  };
 
-  // ==========================================
-  // REDIRECT AUTHENTICATED USERS
-  // ==========================================
+    }
+  }
+
+  // Redirect authenticated users
 
   if (user) {
     return <Navigate to="/" replace />;
   }
 
-  // ==========================================
-  // LOGIN PAGE
-  // ==========================================
+  // ========================================
+  // USER INTERFACE
+  // ========================================
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="login">
 
-      {/* PAGE HEADING */}
+      {/* Page heading */}
 
-      <div className="mb-8">
+      <AuthHeading
+        icon={ShieldCheck}
+        eyebrow="Member access"
+        title="Welcome back."
+        description="Sign in to continue to your billing workspace."
+      />
 
-        <h1 className="text-3xl font-bold tracking-tight">
-          Welcome back
-        </h1>
-
-        <p className="text-slate-500 text-sm mt-3">
-          Enter your credentials to access your workspace.
-        </p>
-
-      </div>
-
-      {/* LOGIN FORM */}
+      {/* Login form */}
 
       <form
+        className="lg-auth-form"
         onSubmit={handleSubmit}
-        className="space-y-5"
       >
 
-        {/* EMAIL INPUT */}
+        {/* Email address */}
 
-        <Input
+        <AuthField
           label="Work email"
           name="email"
           type="email"
@@ -174,86 +188,45 @@ const Login = () => {
           required
         />
 
-        {/* PASSWORD INPUT */}
+        {/* Password */}
 
         <div>
 
-          <div className="relative">
+          <AuthField
+            label="Password"
+            name="password"
+            type="password"
+            icon={LockKeyhole}
+            placeholder="Enter your password"
+            value={form.password}
+            onChange={handleChange}
+            autoComplete="current-password"
+            disabled={loading}
+            required
+          />
 
-            <Input
-              label="Password"
-              name="password"
-              type={showPassword ? "text" : "password"}
-              icon={LockKeyhole}
-              placeholder="Enter your password"
-              value={form.password}
-              onChange={handleChange}
-              autoComplete="current-password"
-              className="pr-12"
-              disabled={loading}
-              required
-            />
+          {/* Forgot password */}
 
-            {/* SHOW / HIDE PASSWORD */}
-
-            <button
-              type="button"
-              aria-label={
-                showPassword
-                  ? "Hide password"
-                  : "Show password"
-              }
-              aria-pressed={showPassword}
-              onClick={() =>
-                setShowPassword((previous) => !previous)
-              }
-              className="
-                absolute right-4 bottom-3.5
-                text-slate-400 hover:text-indigo-600
-                transition-colors
-              "
-            >
-
-              {showPassword ? (
-                <EyeOff size={18} />
-              ) : (
-                <Eye size={18} />
-              )}
-
-            </button>
-
-          </div>
-
-          {/* FORGOT PASSWORD LINK */}
-
-          <div className="flex justify-end mt-2">
+          <div className="lg-auth-forgot">
 
             <Link
+              className="lg-auth-link"
               to="/forgot-password"
-              className="
-                text-sm font-semibold
-                text-indigo-600
-                hover:text-indigo-700
-                hover:underline
-                transition-colors
-              "
             >
-
               Forgot password?
-
             </Link>
 
           </div>
 
         </div>
 
-        {/* ORGANIZATION ID */}
+        {/* Organization ID */}
 
-        <Input
+        <AuthField
           label="Organization ID"
           name="tenantId"
           icon={Building2}
-          placeholder="Enter your tenant ID"
+          placeholder="24-character workspace ID"
           pattern="[a-fA-F0-9]{24}"
           maxLength={24}
           value={form.tenantId}
@@ -262,103 +235,64 @@ const Login = () => {
           spellCheck={false}
           disabled={loading}
           required
+          hint="Use the ID from workspace registration or your team invitation."
         />
 
-        {/* ORGANIZATION ID HELP TEXT */}
+        {/* Animated sign-in button */}
 
-        <p className="text-xs text-slate-500 leading-relaxed">
-          Use the organization ID generated during
-          workspace registration or provided after
-          accepting your team invitation.
-        </p>
-
-        {/* LOGIN BUTTON */}
-
-        <Button
-          type="submit"
+        <AuthSubmit
           loading={loading}
-          disabled={loading}
-          className="w-full py-3"
+          busyText="Signing in..."
         >
-
-          Sign in
-
-          <ArrowRight size={18} />
-
-        </Button>
+          Sign in to workspace
+        </AuthSubmit>
 
       </form>
 
-      {/* DIVIDER */}
+      {/* Divider */}
 
-      <div className="flex items-center gap-4 mt-7">
-
-        <div className="flex-1 h-px bg-slate-200" />
-
-        <span className="text-xs text-slate-400">
-          OR
-        </span>
-
-        <div className="flex-1 h-px bg-slate-200" />
-
+      <div className="lg-auth-divider">
+        NEW TO LEDGERGUARD?
       </div>
 
-      {/* CREATE ORGANIZATION */}
+      {/* Registration link */}
 
-      <p className="text-center mt-6 text-sm text-slate-500">
+      <p className="lg-auth-bottom">
 
         New organization?{" "}
 
         <Link
+          className="lg-auth-link"
           to="/register"
-          className="
-            font-semibold text-indigo-600
-            hover:text-indigo-700 hover:underline
-          "
         >
-
           Create workspace
-
         </Link>
 
       </p>
 
-      {/* RESEND VERIFICATION EMAIL */}
+      {/* Resend verification */}
 
-      <div className="text-center mt-4">
+      <Link
+        className="lg-auth-secondary-link"
+        to="/verify?mode=resend"
+      >
 
-        <Link
-          to="/verify?mode=resend"
-          className="
-            text-sm text-indigo-600
-            hover:text-indigo-700 hover:underline
-          "
-        >
+        <MailCheck size={15} />
 
-          Resend verification email
+        Resend verification email
 
-        </Link>
+      </Link>
 
-      </div>
+      {/* Security information */}
 
-      {/* SECURITY INFORMATION */}
-
-      <div className="
-        flex items-center justify-center gap-2
-        mt-8 pt-5 border-t border-slate-100
-        text-xs text-slate-400
-      ">
+      <div className="lg-auth-security">
 
         <LockKeyhole size={14} />
 
-        <span>
-          Secure and protected workspace access
-        </span>
+        Organization-based workspace access
 
       </div>
 
     </AuthLayout>
   );
-};
-
-export default Login;
+}

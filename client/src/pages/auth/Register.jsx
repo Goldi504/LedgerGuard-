@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+
 import { Link } from "react-router-dom";
 
 import {
@@ -8,19 +9,102 @@ import {
   LockKeyhole,
   CheckCircle2,
   Copy,
+  ArrowRight,
+  MailCheck,
 } from "lucide-react";
 
 import toast from "react-hot-toast";
 
 import { onboardingAPI } from "../../services/api";
 
-import AuthLayout from "../../components/layout/AuthLayout";
-import Input from "../../components/common/Input";
-import Button from "../../components/common/Button";
+import AuthLayout, {
+  AuthHeading,
+  AuthField,
+  AuthSubmit,
+} from "../../components/layout/AuthLayout";
 
-const Register = () => {
-  const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
+// ==========================================
+// PASSWORD STRENGTH INDICATOR
+// ==========================================
+
+function PasswordMeter({ password }) {
+  // Basic visual guideline for password strength.
+
+  const strength =
+    password.length < 8
+      ? password.length
+        ? 1
+        : 0
+      : Math.min(
+          4,
+          2 +
+            Number(password.length >= 12) +
+            Number(
+              /[a-z]/.test(password) &&
+              /[A-Z]/.test(password) &&
+              /[0-9\W]/.test(password)
+            )
+        );
+
+  const messages = [
+    "Use at least 8 characters.",
+    "Too short — at least 8 characters.",
+    "Basic — try a longer password.",
+    "Better — use a unique password.",
+    "Meets the suggested length and variety.",
+  ];
+
+  return (
+    <div>
+
+      <div
+        className="lg-auth-password-meter"
+        data-strength={strength}
+        aria-hidden="true"
+      >
+
+        {[1, 2, 3, 4].map((n) => (
+
+          <span
+            key={n}
+            className={
+              n <= strength
+                ? "filled"
+                : ""
+            }
+          />
+
+        ))}
+
+      </div>
+
+      <p
+        className="lg-auth-hint"
+        aria-live="polite"
+      >
+        {messages[strength]}
+      </p>
+
+    </div>
+  );
+}
+
+// ==========================================
+// REGISTER COMPONENT
+// ==========================================
+
+export default function Register() {
+  const submitting = useRef(false);
+
+  const [loading, setLoading] =
+    useState(false);
+
+  const [result, setResult] =
+    useState(null);
+
+  // ========================================
+  // FORM STATE
+  // ========================================
 
   const [form, setForm] = useState({
     organizationName: "",
@@ -29,187 +113,403 @@ const Register = () => {
     password: "",
   });
 
+  // ========================================
+  // HANDLE FORM CHANGES
+  // ========================================
+
   const handleChange = (e) => {
+    const { name, value } = e.target;
+
     setForm((previous) => ({
       ...previous,
-      [e.target.name]: e.target.value,
+      [name]: value,
     }));
   };
 
-  const handleSubmit = async (e) => {
+  // ========================================
+  // REGISTER ORGANIZATION
+  // ========================================
+
+  async function handleSubmit(e) {
     e.preventDefault();
+
+    if (submitting.current) return;
+
+    const payload = {
+
+      organizationName:
+        form.organizationName.trim(),
+
+      adminName:
+        form.adminName.trim(),
+
+      email:
+        form.email.trim().toLowerCase(),
+
+      password:
+        form.password,
+
+    };
+
+    // Validate organization details
+
+    if (
+      payload.organizationName.length < 2 ||
+      payload.adminName.length < 2
+    ) {
+      return toast.error(
+        "Enter a valid organization and administrator name"
+      );
+    }
+
+    // Validate password
+
+    if (payload.password.length < 8) {
+      return toast.error(
+        "Password must contain at least 8 characters"
+      );
+    }
+
+    submitting.current = true;
 
     setLoading(true);
 
     try {
+
       const { data } =
-        await onboardingAPI.register(form);
+        await onboardingAPI.register(payload);
 
-      const tenantId = data.data.tenant.id;
+      if (data.success === false) {
 
-      localStorage.setItem(
-        "lg_last_tenant",
-        tenantId
+        throw new Error(
+          data.message ||
+          "Registration failed"
+        );
+
+      }
+
+      const registration = data.data;
+
+      const tenantId =
+        registration?.tenant?.id;
+
+      if (!tenantId) {
+
+        throw new Error(
+          "Organization ID missing from response. Check your registration before retrying."
+        );
+
+      }
+
+      setResult(registration);
+
+      // Save organization ID
+
+      try {
+
+        localStorage.setItem(
+          "lg_last_tenant",
+          tenantId
+        );
+
+      } catch {
+
+        // Organization ID remains visible
+        // for manual copying.
+
+      }
+
+      // Clear password from form state
+
+      setForm((previous) => ({
+        ...previous,
+        password: "",
+      }));
+
+      toast.success(
+        "Organization registered"
       );
 
-      setResult(data.data);
-
-      toast.success("Organization registered");
     } catch (error) {
-      toast.error(error.message);
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  const copyTenantId = async () => {
+      toast.error(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to register"
+      );
+
+    } finally {
+
+      submitting.current = false;
+
+      setLoading(false);
+
+    }
+  }
+
+  // ========================================
+  // COPY ORGANIZATION ID
+  // ========================================
+
+  async function copyTenantId() {
     try {
+
       await navigator.clipboard.writeText(
         result.tenant.id
       );
 
-      toast.success("Tenant ID copied");
+      toast.success(
+        "Organization ID copied"
+      );
+
     } catch {
-      toast.error("Please copy the ID manually");
+
+      toast.error(
+        "Please copy the organization ID manually"
+      );
+
     }
-  };
+  }
+
+  // ========================================
+  // USER INTERFACE
+  // ========================================
 
   return (
-    <AuthLayout>
+    <AuthLayout variant="register">
+
       {result ? (
-        <div className="space-y-6">
-          <div className="w-16 h-16 rounded-full bg-emerald-50 flex items-center justify-center">
-            <CheckCircle2
-              size={36}
-              className="text-emerald-600"
-            />
-          </div>
 
-          <h1 className="text-3xl font-bold">
-            Workspace created!
-          </h1>
-
-          <p className="text-sm text-slate-500 leading-relaxed">
-            Save your organization ID and verify your
-            administrator email before signing in.
-          </p>
-
-          <div className="bg-indigo-50 border border-indigo-100 p-4 rounded-xl">
-            <p className="text-xs font-semibold text-indigo-700 mb-3">
-              YOUR ORGANIZATION ID
-            </p>
-
-            <p className="font-mono text-sm break-all">
-              {result.tenant.id}
-            </p>
-
-            <Button
-              variant="secondary"
-              onClick={copyTenantId}
-              className="mt-4"
-            >
-              <Copy size={15} />
-              Copy ID
-            </Button>
-          </div>
-
-          {!result.emailSent && (
-            <p className="text-sm text-amber-700">
-              Verification email delivery failed.
-              Check your backend development logs or
-              request a new verification email.
-            </p>
-          )}
-
-          <Link
-            to="/login"
-            className="block text-center rounded-xl bg-indigo-600 text-white font-semibold py-3"
-          >
-            Continue to login
-          </Link>
-        </div>
-      ) : (
         <>
-          <h1 className="text-3xl font-bold tracking-tight">
-            Create your workspace
-          </h1>
 
-          <p className="text-sm text-slate-500 mt-3 mb-8">
-            Register your organization and administrator.
-          </p>
+          {/* Registration success heading */}
+
+          <AuthHeading
+            icon={CheckCircle2}
+            eyebrow="Registration complete"
+            title="Workspace created!"
+            description="Save your organization ID and verify your administrator email before signing in."
+          />
+
+          <div className="lg-auth-result">
+
+            {/* Organization ID */}
+
+            <div className="lg-auth-id">
+
+              <small>
+                YOUR ORGANIZATION ID
+              </small>
+
+              <code>
+                {result.tenant.id}
+              </code>
+
+              <button
+                type="button"
+                className="lg-auth-outline"
+                onClick={copyTenantId}
+              >
+
+                <Copy size={15} />
+
+                Copy ID
+
+              </button>
+
+            </div>
+
+            {/* Email verification status */}
+
+            {result.emailSent ? (
+
+              <div
+                role="status"
+                className="lg-auth-notice success"
+              >
+
+                Check your inbox for the
+                verification email.
+
+              </div>
+
+            ) : (
+
+              <div
+                role="status"
+                className="lg-auth-notice warning"
+              >
+
+                Verification email delivery
+                was not confirmed. Check your
+                backend development logs or
+                request a new email.
+
+              </div>
+
+            )}
+
+            {/* Continue to login */}
+
+            <Link
+              className="lg-auth-submit"
+              to="/login"
+            >
+
+              Continue to login
+
+              <ArrowRight size={18} />
+
+            </Link>
+
+            {/* Resend verification */}
+
+            <Link
+              className="lg-auth-secondary-link"
+              to="/verify?mode=resend"
+            >
+
+              <MailCheck size={15} />
+
+              Resend verification email
+
+            </Link>
+
+          </div>
+
+        </>
+
+      ) : (
+
+        <>
+
+          {/* Registration heading */}
+
+          <AuthHeading
+            icon={Building2}
+            eyebrow="Create an organization"
+            title="Set up your workspace."
+            description="Start with your organization and administrator details."
+          />
+
+          {/* Registration form */}
 
           <form
+            className="lg-auth-form"
             onSubmit={handleSubmit}
-            className="space-y-5"
           >
-            <Input
+
+            {/* Organization name */}
+
+            <AuthField
               label="Organization name"
               name="organizationName"
               icon={Building2}
               placeholder="Your company name"
+              autoComplete="organization"
               value={form.organizationName}
               onChange={handleChange}
               minLength={2}
+              disabled={loading}
               required
             />
 
-            <Input
+            {/* Administrator name */}
+
+            <AuthField
               label="Administrator name"
               name="adminName"
               icon={UserRound}
               placeholder="Your full name"
+              autoComplete="name"
               value={form.adminName}
               onChange={handleChange}
               minLength={2}
+              disabled={loading}
               required
             />
 
-            <Input
+            {/* Work email */}
+
+            <AuthField
               label="Work email"
               name="email"
-              type="email"
               icon={Mail}
+              type="email"
               placeholder="name@company.com"
+              autoComplete="email"
               value={form.email}
               onChange={handleChange}
+              disabled={loading}
               required
             />
 
-            <Input
-              label="Password"
-              name="password"
-              type="password"
-              icon={LockKeyhole}
-              placeholder="Minimum 8 characters"
-              value={form.password}
-              onChange={handleChange}
-              minLength={8}
-              autoComplete="new-password"
-              required
-            />
+            {/* Password */}
 
-            <Button
-              type="submit"
+            <div>
+
+              <AuthField
+                label="Password"
+                name="password"
+                icon={LockKeyhole}
+                type="password"
+                placeholder="Minimum 8 characters"
+                autoComplete="new-password"
+                minLength={8}
+                value={form.password}
+                onChange={handleChange}
+                disabled={loading}
+                required
+              />
+
+              {/* Password strength */}
+
+              <PasswordMeter
+                password={form.password}
+              />
+
+            </div>
+
+            {/* Create organization button */}
+
+            <AuthSubmit
               loading={loading}
-              className="w-full py-3"
+              busyText="Creating workspace..."
             >
               Create organization
-            </Button>
+            </AuthSubmit>
+
           </form>
 
-          <p className="text-center text-sm text-slate-500 mt-7">
+          {/* Login link */}
+
+          <p className="lg-auth-bottom">
+
             Already registered?{" "}
+
             <Link
+              className="lg-auth-link"
               to="/login"
-              className="text-indigo-600 font-semibold"
             >
               Sign in
             </Link>
+
           </p>
+
+          {/* Security information */}
+
+          <div className="lg-auth-security">
+
+            <LockKeyhole size={14} />
+
+            Email verification required
+
+          </div>
+
         </>
+
       )}
+
     </AuthLayout>
   );
-};
-
-export default Register;
+}
