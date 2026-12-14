@@ -38,9 +38,11 @@ if (process.env.NODE_ENV === "production") {
 
 app.use(
   cors({
-    origin:
-      process.env.CLIENT_URL ||
+    origin: [
       "http://localhost:5173",
+      "https://ledgerguard-1.onrender.com",
+      process.env.CLIENT_URL,
+    ].filter(Boolean),
 
     credentials: true,
 
