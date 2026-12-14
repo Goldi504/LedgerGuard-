@@ -62,6 +62,11 @@ const ledgerEntrySchema = new mongoose.Schema({
 ledgerEntrySchema.index({ tenantId: 1, createdAt: -1 });
 ledgerEntrySchema.index({ tenantId: 1, invoiceId: 1 });
 ledgerEntrySchema.index({ tenantId: 1, type: 1, status: 1 });
+ledgerEntrySchema.index({
+  tenantId: 1,
+  currency: 1,
+  createdAt: -1,
+});
 
 // Immutability Guard: Financial ledger entries must never be modified or deleted
 const blockMutation = function (next) {

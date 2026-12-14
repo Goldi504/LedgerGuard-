@@ -60,7 +60,9 @@ export async function authenticate(req, res, next) {
       _id: decoded.userId,
       tenantId: decoded.tenantId,
       isActive: true,
-    }).select("_id name email tenantId role isEmailVerified");
+    }).select(
+      "_id name email tenantId role isEmailVerified tokenVersion"
+    );
 
     if (!user) {
       return res.status(403).json({
@@ -75,6 +77,20 @@ export async function authenticate(req, res, next) {
         success: false,
         message: "Please verify your email before accessing this resource",
         code: "EMAIL_NOT_VERIFIED",
+      });
+    }
+
+    // Reject sessions issued before a password change.
+
+    if (
+      (decoded.tokenVersion ?? 0) !==
+      (user.tokenVersion ?? 0)
+    ) {
+      return res.status(401).json({
+        success: false,
+
+        message:
+          "Your session has expired. Please sign in again.",
       });
     }
 

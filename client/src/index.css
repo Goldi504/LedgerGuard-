@@ -1,27 +1,506 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", sans-serif;
+
+  --color-primary: #4f46e5;
+  --color-primary-dark: #4338ca;
+  --color-sidebar: #0f172a;
+  --color-surface: #f8fafc;
+}
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 font-sans antialiased;
+  }
+
+  button {
+    @apply cursor-pointer;
+  }
+
+  button:disabled {
+    @apply cursor-not-allowed opacity-60;
+  }
+
+  input, select, textarea {
+    @apply outline-none;
+  }
+
+  ::selection {
+    @apply bg-indigo-200 text-indigo-900;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+@media print {
+  aside,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .lg\:ml-64 {
+    margin-left: 0 !important;
+  }
+
+  body {
+    background: white;
+  }
+}
+
+/* ============================================
+   FINANCIAL REPORT PRINT STYLES
+============================================ */
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body,
+  #root {
+    background: white !important;
+    color: #0f172a !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  #financial-report {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  #financial-report article,
+  #financial-report section {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  #financial-report table {
+    width: 100% !important;
+    font-size: 10px !important;
+    white-space: normal !important;
+  }
+
+  #financial-report td,
+  #financial-report th {
+    padding: 8px !important;
+    overflow-wrap: anywhere;
+  }
+
+  #financial-report tr {
+    break-inside: avoid;
+  }
+
+  #financial-report thead {
+    display: table-header-group;
+  }
+
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ======================================
+   LEDGERGUARD THEME SYSTEM
+====================================== */
+
 :root {
-  font-family: Arial, Helvetica, sans-serif;
-  color: #1f2937;
-  background: #f9fafb;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+  --app-background: #f8fafc;
+  --surface-background: #ffffff;
+  --secondary-background: #f1f5f9;
+
+  --primary-text: #0f172a;
+  --secondary-text: #475569;
+  --muted-text: #64748b;
+
+  --border-color: #e2e8f0;
+
+  --primary-color: #4f46e5;
+  --primary-hover: #4338ca;
+
+  --input-background: #ffffff;
+
+  --success-color: #059669;
+  --warning-color: #d97706;
+  --danger-color: #dc2626;
 }
 
-* {
-  box-sizing: border-box;
-}
+/* Dark theme variables */
 
-html,
-body,
-#root {
-  margin: 0;
-  min-height: 100%;
-  width: 100%;
+:root[data-theme="dark"] {
+  --app-background: #0f172a;
+  --surface-background: #1e293b;
+  --secondary-background: #334155;
+
+  --primary-text: #f8fafc;
+  --secondary-text: #cbd5e1;
+  --muted-text: #94a3b8;
+
+  --border-color: #334155;
+
+  --primary-color: #818cf8;
+  --primary-hover: #6366f1;
+
+  --input-background: #0f172a;
+
+  --success-color: #34d399;
+  --warning-color: #fbbf24;
+  --danger-color: #f87171;
 }
 
 body {
-  min-width: 320px;
+  margin: 0;
+  background-color: var(--app-background);
+  color: var(--primary-text);
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* ======================================
+   DARK MODE BACKGROUNDS
+====================================== */
+
+[data-theme="dark"] .bg-white {
+  background-color: #1e293b;
+}
+
+[data-theme="dark"] .bg-slate-50 {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .bg-slate-100 {
+  background-color: #334155;
+}
+
+[data-theme="dark"] .bg-slate-200 {
+  background-color: #475569;
+}
+
+[data-theme="dark"] .bg-slate-50\/50 {
+  background-color: rgb(15 23 42 / 50%);
+}
+
+[data-theme="dark"] .bg-gray-50 {
+  background-color: #0f172a;
+}
+
+[data-theme="dark"] .bg-gray-100 {
+  background-color: #334155;
+}
+
+/* ======================================
+   DARK MODE TEXT
+====================================== */
+
+[data-theme="dark"] .text-slate-900,
+[data-theme="dark"] .text-slate-800,
+[data-theme="dark"] .text-gray-900 {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .text-slate-700 {
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .text-slate-600 {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .text-slate-500,
+[data-theme="dark"] .text-slate-400 {
+  color: #94a3b8;
+}
+
+/* ======================================
+   DARK MODE BORDERS
+====================================== */
+
+[data-theme="dark"] .border-slate-100,
+[data-theme="dark"] .border-slate-200,
+[data-theme="dark"] .border-gray-200 {
+  border-color: #334155;
+}
+
+[data-theme="dark"] .border-slate-300 {
+  border-color: #475569;
+}
+
+[data-theme="dark"]
+.divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #334155;
+}
+
+[data-theme="dark"]
+.divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #334155;
+}
+/* ======================================
+   INDIGO COLORS
+====================================== */
+
+[data-theme="dark"] .bg-indigo-50 {
+  background-color: rgb(99 102 241 / 15%);
+}
+
+[data-theme="dark"] .bg-indigo-100 {
+  background-color: rgb(99 102 241 / 22%);
+}
+
+[data-theme="dark"] .text-indigo-500,
+[data-theme="dark"] .text-indigo-600,
+[data-theme="dark"] .text-indigo-700,
+[data-theme="dark"] .text-indigo-900 {
+  color: #a5b4fc;
+}
+
+[data-theme="dark"] .border-indigo-100,
+[data-theme="dark"] .border-indigo-200 {
+  border-color: #4338ca;
+}
+
+/* ======================================
+   SUCCESS COLORS
+====================================== */
+
+[data-theme="dark"] .bg-green-50,
+[data-theme="dark"] .bg-emerald-50 {
+  background-color: rgb(16 185 129 / 12%);
+}
+
+[data-theme="dark"] .text-green-600,
+[data-theme="dark"] .text-green-700,
+[data-theme="dark"] .text-emerald-600,
+[data-theme="dark"] .text-emerald-700 {
+  color: #34d399;
+}
+
+/* ======================================
+   WARNING COLORS
+====================================== */
+
+[data-theme="dark"] .bg-amber-50,
+[data-theme="dark"] .bg-yellow-50 {
+  background-color: rgb(245 158 11 / 12%);
+}
+
+[data-theme="dark"] .text-amber-600,
+[data-theme="dark"] .text-amber-700,
+[data-theme="dark"] .text-yellow-600,
+[data-theme="dark"] .text-yellow-700 {
+  color: #fbbf24;
+}
+
+/* ======================================
+   ERROR COLORS
+====================================== */
+
+[data-theme="dark"] .bg-red-50 {
+  background-color: rgb(239 68 68 / 12%);
+}
+
+[data-theme="dark"] .text-red-500,
+[data-theme="dark"] .text-red-600,
+[data-theme="dark"] .text-red-700 {
+  color: #f87171;
+}
+
+[data-theme="dark"] .border-red-100,
+[data-theme="dark"] .border-red-200 {
+  border-color: rgb(239 68 68 / 25%);
+}
+
+/* ======================================
+   INFORMATION COLORS
+====================================== */
+
+[data-theme="dark"] .bg-blue-50 {
+  background-color: rgb(59 130 246 / 12%);
+}
+
+[data-theme="dark"] .text-blue-600,
+[data-theme="dark"] .text-blue-700 {
+  color: #93c5fd;
+}
+
+/* ======================================
+   FORM INPUTS
+====================================== */
+
+[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+[data-theme="dark"] select,
+[data-theme="dark"] textarea {
+  background-color: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] textarea::placeholder {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] select option {
+  background-color: #1e293b;
+  color: #e2e8f0;
+}
+
+/* Focus effect */
+
+[data-theme="dark"] input:focus,
+[data-theme="dark"] select:focus,
+[data-theme="dark"] textarea:focus {
+  border-color: #818cf8;
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* ======================================
+   TABLE STYLING
+====================================== */
+
+[data-theme="dark"] thead {
+  background-color: #0f172a;
+  color: #94a3b8;
+}
+
+[data-theme="dark"] tbody {
+  color: #e2e8f0;
+}
+
+/* ======================================
+   HOVER EFFECTS
+====================================== */
+
+[data-theme="dark"] .hover\:bg-slate-50:hover,
+[data-theme="dark"] .hover\:bg-slate-100:hover {
+  background-color: #334155;
+}
+
+[data-theme="dark"] .hover\:bg-indigo-50:hover {
+  background-color: rgb(99 102 241 / 20%);
+}
+
+[data-theme="dark"] .hover\:bg-red-100:hover {
+  background-color: rgb(239 68 68 / 20%);
+}
+
+[data-theme="dark"] .hover\:text-indigo-600:hover {
+  color: #a5b4fc;
+}
+
+/* ======================================
+   DARK MODE SHADOWS
+====================================== */
+
+[data-theme="dark"] .shadow-sm {
+  box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+}
+
+[data-theme="dark"] .shadow-xl {
+  box-shadow: 0 15px 35px rgb(0 0 0 / 35%);
+}
+
+[data-theme="dark"] .shadow-2xl {
+  box-shadow: 0 25px 50px rgb(0 0 0 / 45%);
+}
+
+/* ======================================
+   SCROLLBAR
+====================================== */
+
+[data-theme="dark"] {
+  scrollbar-color: #475569 #0f172a;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 20px;
+}
+
+/* ======================================
+   SMOOTH THEME TRANSITIONS
+====================================== */
+
+body,
+button,
+input,
+select,
+textarea {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    animation-duration: 0s !important;
+  }
+}
+
+/* ======================================
+   INVOICE PRINTING
+====================================== */
+
+@media print {
+  html,
+  body,
+  #root {
+    background: #ffffff !important;
+    color: #000000 !important;
+    color-scheme: light !important;
+  }
+
+  #invoice-document,
+  #invoice-document * {
+    background-color: transparent !important;
+    color: #000000 !important;
+    border-color: #d1d5db !important;
+    box-shadow: none !important;
+  }
+
+  #invoice-document {
+    background-color: #ffffff !important;
+  }
 }

@@ -7,15 +7,22 @@ import Tenant from "../models/Tenant.js";
 
 const generateAccessToken = (user) => {
   if (!process.env.JWT_SECRET) {
-    throw new Error("JWT_SECRET is not configured");
+    throw new Error(
+      "JWT_SECRET is not configured"
+    );
   }
 
   return jwt.sign(
     {
       userId: user._id.toString(),
+
       tenantId: user.tenantId.toString(),
+
+      tokenVersion: user.tokenVersion ?? 0,
     },
+
     process.env.JWT_SECRET,
+
     {
       algorithm: "HS256",
       expiresIn: "1d",

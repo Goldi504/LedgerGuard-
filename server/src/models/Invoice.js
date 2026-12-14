@@ -120,5 +120,15 @@ invoiceSchema.index({ tenantId: 1, invoiceNumber: 1 }, { unique: true });
 // Common query indexes
 invoiceSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
 invoiceSchema.index({ tenantId: 1, customerId: 1 });
+invoiceSchema.index({
+  tenantId: 1,
+  currency: 1,
+  createdAt: -1,
+});
+invoiceSchema.index({
+  tenantId: 1,
+  currency: 1,
+  status: 1,
+});
 
 export const Invoice = mongoose.model('Invoice', invoiceSchema);
