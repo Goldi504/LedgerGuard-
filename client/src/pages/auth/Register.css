@@ -1,0 +1,1198 @@
+
+/* =============================================
+   REGISTER PAGE
+============================================= */
+
+.lg-register-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  background: #f5f6fc;
+  color: #0f172a;
+
+  font-family: Inter, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.lg-register-page *,
+.lg-register-page *::before,
+.lg-register-page *::after {
+  box-sizing: border-box;
+}
+
+.lg-register-page h1,
+.lg-register-page h2,
+.lg-register-page h3,
+.lg-register-page p {
+  margin: 0;
+}
+
+.lg-register-page a {
+  text-decoration: none;
+}
+
+.lg-register-page button,
+.lg-register-page input {
+  font-family: inherit;
+}
+
+/* =============================================
+   LEFT BRAND PANEL
+============================================= */
+
+.lg-register-brand-panel {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-width: 0;
+
+  padding: clamp(24px, 4vh, 42px)
+    clamp(25px, 4vw, 65px);
+
+  background: linear-gradient(
+    145deg,
+    #090f20,
+    #111a31 55%,
+    #201b49
+  );
+
+  color: #ffffff;
+
+  overflow: hidden;
+}
+
+/* Background grid */
+
+.lg-register-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background-image:
+    linear-gradient(
+      #ffffff05 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      #ffffff05 1px,
+      transparent 1px
+    );
+
+  background-size: 50px 50px;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    black,
+    transparent 85%
+  );
+
+  pointer-events: none;
+}
+
+/* Background glow */
+
+.lg-register-glow {
+  position: absolute;
+
+  top: 48%;
+  left: 50%;
+
+  width: 90%;
+  aspect-ratio: 1;
+
+  transform: translate(-50%, -50%);
+
+  background: radial-gradient(
+    circle,
+    #6366f13d,
+    transparent 68%
+  );
+
+  z-index: -1;
+
+  pointer-events: none;
+}
+
+/* =============================================
+   BRAND LOGO
+============================================= */
+
+.lg-register-brand,
+.lg-register-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lg-register-logo {
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+
+  background: linear-gradient(
+    135deg,
+    #8983ff,
+    #5145e5
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 8px 25px #6366f130;
+}
+
+.lg-register-brand h2,
+.lg-register-mobile-brand h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+/* =============================================
+   BRAND CONTENT
+============================================= */
+
+.lg-register-brand-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+
+  margin: auto;
+}
+
+.lg-register-visual {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 480px;
+
+  height: clamp(250px, 43vh, 380px);
+}
+
+/* =============================================
+   DECORATIVE RINGS
+============================================= */
+
+.lg-register-ring {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  border: 1px solid #818cf825;
+
+  pointer-events: none;
+}
+
+.lg-register-ring.ring-one {
+  width: 45%;
+}
+
+.lg-register-ring.ring-two {
+  width: 65%;
+
+  border-style: dashed;
+}
+
+.lg-register-ring.ring-three {
+  width: 85%;
+}
+
+/* =============================================
+   BACKGROUND CARD
+============================================= */
+
+.lg-register-back-card {
+  position: absolute;
+
+  width: 190px;
+  height: 235px;
+
+  padding: 20px;
+
+  transform:
+    translateX(-45px)
+    rotate(-12deg);
+
+  border: 1px solid #ffffff18;
+  border-radius: 19px;
+
+  background: #172239;
+
+  color: #818cf8;
+}
+
+.lg-register-back-card span {
+  display: block;
+
+  height: 6px;
+
+  margin-top: 18px;
+
+  border-radius: 6px;
+
+  background: #334155;
+}
+
+/* =============================================
+   WORKSPACE CARD
+============================================= */
+
+.lg-register-workspace {
+  position: relative;
+  z-index: 2;
+
+  width: 215px;
+
+  padding: 22px;
+
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    145deg,
+    #303c61,
+    #18223b
+  );
+
+  box-shadow: 0 25px 60px #00000045;
+}
+
+.lg-register-company-icon {
+  display: grid;
+  place-items: center;
+
+  width: 50px;
+  height: 50px;
+
+  border-radius: 13px;
+
+  background: #5145a0;
+
+  color: #c7d2fe;
+
+  margin-bottom: 18px;
+}
+
+.lg-register-workspace-label {
+  display: block;
+
+  color: #a5b4fc;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 1.8px;
+}
+
+.lg-register-workspace h3 {
+  margin-top: 7px;
+
+  font-size: 19px;
+  font-weight: 700;
+
+  letter-spacing: -0.5px;
+}
+
+/* Workspace members preview */
+
+.lg-register-workspace-lines {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+
+  margin-top: 18px;
+  padding-top: 18px;
+
+  border-top: 1px solid #ffffff20;
+}
+
+.lg-register-workspace-lines > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lg-register-avatar {
+  display: grid;
+  place-items: center;
+
+  width: 24px;
+  height: 24px;
+
+  border-radius: 50%;
+
+  color: #c7d2fe;
+
+  background: #424f73;
+}
+
+.lg-register-line {
+  width: 65%;
+  height: 6px;
+
+  border-radius: 6px;
+
+  background: #64748b;
+}
+
+.lg-register-workspace-lines > div:nth-child(2)
+.lg-register-line {
+  width: 50%;
+}
+
+/* =============================================
+   FLOATING USER ICON
+============================================= */
+
+.lg-register-floating-user {
+  position: absolute;
+
+  left: 8%;
+  top: 38%;
+
+  z-index: 3;
+
+  display: grid;
+  place-items: center;
+
+  width: 62px;
+  height: 62px;
+
+  border-radius: 18px;
+
+  border: 1px solid #818cf850;
+
+  background: #282f56;
+
+  color: #b4baff;
+
+  box-shadow: 0 15px 30px #00000030;
+}
+
+/* =============================================
+   WORKSPACE CONFIRMATION
+============================================= */
+
+.lg-register-confirmation {
+  position: absolute;
+
+  right: 1%;
+  bottom: 13%;
+
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border: 1px solid #34d39940;
+  border-radius: 13px;
+
+  background: #15332f;
+
+  box-shadow: 0 15px 30px #00000030;
+}
+
+.lg-register-confirmation-icon {
+  display: grid;
+  place-items: center;
+
+  width: 35px;
+  height: 35px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  background: #1d5143;
+
+  color: #6ee7b7;
+}
+
+.lg-register-confirmation strong {
+  display: block;
+
+  color: #6ee7b7;
+
+  font-size: 12px;
+}
+
+.lg-register-confirmation small {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #9cb8b0;
+
+  font-size: 10px;
+}
+
+/* =============================================
+   BRAND HEADING
+============================================= */
+
+.lg-register-brand-caption {
+  text-align: center;
+
+  margin-top: 18px;
+}
+
+.lg-register-brand-caption h1 {
+  font-size: clamp(28px, 3.3vw, 46px);
+
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.8px;
+}
+
+.lg-register-brand-caption p {
+  margin-top: 13px;
+
+  color: #a5b4cf;
+
+  font-size: 14px;
+}
+
+.lg-register-brand-footer {
+  color: #8494b1;
+
+  font-size: 11px;
+
+  text-align: center;
+}
+
+/* =============================================
+   RIGHT REGISTRATION PANEL
+============================================= */
+
+.lg-register-form-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding: 24px clamp(20px, 4vw, 65px);
+
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #e9e5fd,
+      transparent 65%
+    ),
+    #f6f7fb;
+}
+
+.lg-register-mobile-brand {
+  display: none;
+}
+
+/* =============================================
+   REGISTRATION CARD
+============================================= */
+
+.lg-register-card {
+  width: 100%;
+  max-width: 440px;
+
+  padding: clamp(22px, 3.5vh, 34px);
+
+  border: 1px solid #e1e5ed;
+  border-radius: 25px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 25px 60px -25px #0f172a25;
+}
+
+.lg-register-heading {
+  margin-bottom: 22px;
+}
+
+.lg-register-heading-icon,
+.lg-register-success-icon {
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  border-radius: 13px;
+
+  background: #eeecff;
+
+  color: #5145e5;
+
+  margin-bottom: 13px;
+}
+
+.lg-register-success-icon {
+  width: 56px;
+  height: 56px;
+
+  background: #ecfdf5;
+
+  color: #059669;
+}
+
+.lg-register-heading h2 {
+  font-size: clamp(25px, 2.1vw, 30px);
+
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+
+.lg-register-heading p {
+  margin-top: 8px;
+
+  color: #64748b;
+
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+/* =============================================
+   REGISTRATION FORM
+============================================= */
+
+.lg-register-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+}
+
+.lg-register-field {
+  min-width: 0;
+}
+
+.lg-register-field label {
+  display: block;
+
+  margin-bottom: 6px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #334155;
+}
+
+.lg-register-field label span {
+  color: #e11d48;
+}
+
+.lg-register-input-wrapper {
+  position: relative;
+}
+
+.lg-register-input-icon {
+  position: absolute;
+
+  left: 13px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  color: #64748b;
+
+  pointer-events: none;
+}
+
+.lg-register-input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 44px;
+
+  padding: 0 13px 0 41px;
+
+  border: 1px solid #dce2ea;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  color: #0f172a;
+
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+
+.lg-register-input.has-action {
+  padding-right: 42px;
+}
+
+.lg-register-input::placeholder {
+  color: #94a3b8;
+}
+
+.lg-register-input:focus {
+  background: #ffffff;
+
+  border-color: #818cf8;
+
+  box-shadow: 0 0 0 3px #6366f11c;
+}
+
+.lg-register-input:disabled {
+  opacity: 0.7;
+
+  cursor: not-allowed;
+}
+
+/* =============================================
+   PASSWORD VISIBILITY
+============================================= */
+
+.lg-register-password-toggle {
+  position: absolute;
+
+  right: 9px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  display: grid;
+  place-items: center;
+
+  width: 30px;
+  height: 30px;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #64748b;
+
+  background: transparent;
+
+  cursor: pointer;
+}
+
+.lg-register-password-toggle:hover {
+  background: #eeecff;
+
+  color: #5145e5;
+}
+
+/* =============================================
+   PASSWORD STRENGTH
+============================================= */
+
+.lg-register-password-strength {
+  margin-top: 9px;
+}
+
+.lg-register-meter {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+
+  gap: 5px;
+}
+
+.lg-register-meter > span {
+  height: 4px;
+
+  border-radius: 10px;
+
+  background: #e2e8f0;
+
+  transition: background 0.25s;
+}
+
+.lg-register-meter[data-strength="1"]
+.filled {
+  background: #ef4444;
+}
+
+.lg-register-meter[data-strength="2"]
+.filled {
+  background: #f59e0b;
+}
+
+.lg-register-meter[data-strength="3"]
+.filled {
+  background: #6366f1;
+}
+
+.lg-register-meter[data-strength="4"]
+.filled {
+  background: #10b981;
+}
+
+.lg-register-password-strength p {
+  margin-top: 6px;
+
+  color: #64748b;
+
+  font-size: 10px;
+}
+
+/* =============================================
+   SUBMIT BUTTON
+============================================= */
+
+.lg-register-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  width: 100%;
+  min-height: 46px;
+
+  padding: 12px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    110deg,
+    #4f46e5,
+    #6953e9
+  );
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 9px 22px #4f46e52b;
+
+  transition:
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+
+.lg-register-submit:hover:not(:disabled) {
+  box-shadow: 0 12px 26px #4f46e545;
+}
+
+.lg-register-submit:disabled {
+  opacity: 0.7;
+
+  cursor: not-allowed;
+}
+
+.lg-register-spinner {
+  animation: lg-register-spin 0.8s linear infinite;
+}
+
+@keyframes lg-register-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =============================================
+   BOTTOM LOGIN LINK
+============================================= */
+
+.lg-register-divider {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin: 19px 0 14px;
+}
+
+.lg-register-divider span {
+  flex: 1;
+
+  height: 1px;
+
+  background: #e2e8f0;
+}
+
+.lg-register-divider small {
+  font-size: 10px;
+
+  color: #94a3b8;
+}
+
+.lg-register-bottom {
+  text-align: center;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+.lg-register-bottom a {
+  color: #5145e5;
+
+  font-weight: 700;
+}
+
+.lg-register-bottom a:hover {
+  text-decoration: underline;
+}
+
+/* =============================================
+   REGISTRATION SUCCESS
+============================================= */
+
+.lg-register-result {
+  display: flex;
+  flex-direction: column;
+
+  gap: 17px;
+}
+
+/* Organization ID card */
+
+.lg-register-id {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding: 18px;
+
+  border: 1px solid #dddafa;
+  border-radius: 13px;
+
+  background: #f5f3ff;
+}
+
+.lg-register-id > small {
+  color: #5145e5;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 1px;
+}
+
+.lg-register-id code {
+  color: #1e293b;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+
+  user-select: all;
+}
+
+.lg-register-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  width: fit-content;
+
+  padding: 8px 13px;
+
+  border: 1px solid #d5d0f6;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #5145e5;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.lg-register-copy:hover {
+  background: #eeecff;
+}
+
+/* Verification notices */
+
+.lg-register-notice {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 14px;
+
+  border: 1px solid transparent;
+  border-radius: 11px;
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+.lg-register-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.lg-register-notice.success {
+  background: #ecfdf5;
+
+  border-color: #a7f3d0;
+
+  color: #047857;
+}
+
+.lg-register-notice.warning {
+  background: #fffbeb;
+
+  border-color: #fde68a;
+
+  color: #92400e;
+}
+
+.lg-register-secondary-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  padding: 5px;
+
+  color: #5145e5;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lg-register-secondary-link:hover {
+  text-decoration: underline;
+}
+
+/* =============================================
+   KEYBOARD ACCESSIBILITY
+============================================= */
+
+.lg-register-page a:focus-visible,
+.lg-register-page button:focus-visible {
+  outline: 3px solid #818cf8;
+
+  outline-offset: 3px;
+}
+
+/* =============================================
+   COMPACT LAPTOP LAYOUT
+============================================= */
+
+@media (min-width: 1024px) and (max-height: 850px) {
+
+  .lg-register-brand-panel {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+
+  .lg-register-visual {
+    height: 310px;
+  }
+
+  .lg-register-card {
+    padding: 25px;
+  }
+
+  .lg-register-heading {
+    margin-bottom: 17px;
+  }
+
+  .lg-register-heading-icon {
+    width: 38px;
+    height: 38px;
+
+    margin-bottom: 10px;
+  }
+
+  .lg-register-form {
+    gap: 11px;
+  }
+
+  .lg-register-input {
+    height: 41px;
+  }
+
+  .lg-register-divider {
+    margin: 15px 0 11px;
+  }
+}
+
+/* =============================================
+   SHORT DESKTOP SCREENS
+============================================= */
+
+@media (min-width: 1024px) and (max-height: 650px) {
+
+  .lg-register-form-panel {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .lg-register-card {
+    padding: 20px;
+  }
+
+  .lg-register-heading-icon {
+    display: none;
+  }
+
+  .lg-register-heading {
+    margin-bottom: 13px;
+  }
+
+  .lg-register-form {
+    gap: 9px;
+  }
+
+  .lg-register-visual {
+    height: 265px;
+  }
+
+  .lg-register-brand-caption {
+    margin-top: 8px;
+  }
+
+  .lg-register-brand-caption h1 {
+    font-size: 32px;
+  }
+
+  .lg-register-brand-caption p {
+    font-size: 12px;
+  }
+
+  .lg-register-divider {
+    margin: 12px 0 9px;
+  }
+}
+
+/* =============================================
+   TABLET RESPONSIVE
+============================================= */
+
+@media (max-width: 1023px) {
+
+  .lg-register-page {
+    grid-template-columns: 1fr;
+  }
+
+  .lg-register-brand-panel {
+    display: none;
+  }
+
+  .lg-register-form-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    padding: 24px;
+
+    gap: 24px;
+  }
+
+  .lg-register-mobile-brand {
+    display: flex;
+  }
+
+  .lg-register-card {
+    max-width: 450px;
+  }
+}
+
+/* =============================================
+   MOBILE RESPONSIVE
+============================================= */
+
+@media (max-width: 480px) {
+
+  .lg-register-form-panel {
+    padding: 18px 14px;
+
+    gap: 20px;
+  }
+
+  .lg-register-card {
+    padding: 23px 19px;
+
+    border-radius: 20px;
+  }
+
+  .lg-register-heading h2 {
+    font-size: 26px;
+  }
+
+  .lg-register-input {
+    height: 46px;
+
+    font-size: 16px;
+  }
+
+  .lg-register-form {
+    gap: 13px;
+  }
+
+  .lg-register-id code {
+    font-size: 12px;
+  }
+}
+
+/* =============================================
+   REDUCED MOTION
+============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .lg-register-page *,
+  .lg-register-page *::before,
+  .lg-register-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lg-register-spinner {
+    animation: none;
+  }
+}

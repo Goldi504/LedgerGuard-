@@ -1,0 +1,966 @@
+
+/* =============================================
+   GLOBAL LOGIN STYLES
+============================================= */
+
+.lg-login-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  background: #f5f6fc;
+  color: #0f172a;
+
+  font-family: Inter, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.lg-login-page *,
+.lg-login-page *::before,
+.lg-login-page *::after {
+  box-sizing: border-box;
+}
+
+.lg-login-page h1,
+.lg-login-page h2,
+.lg-login-page h3,
+.lg-login-page p {
+  margin: 0;
+}
+
+.lg-login-page a {
+  text-decoration: none;
+}
+
+.lg-login-page input,
+.lg-login-page button {
+  font-family: inherit;
+}
+
+/* =============================================
+   LEFT BRANDING PANEL
+============================================= */
+
+.lg-login-brand-panel {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-width: 0;
+
+  padding: clamp(24px, 4vh, 42px)
+    clamp(25px, 4vw, 65px);
+
+  background: linear-gradient(
+    145deg,
+    #090f20,
+    #111a31 55%,
+    #201b49
+  );
+
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Background grid */
+
+.lg-login-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+
+  background-image:
+    linear-gradient(
+      #ffffff05 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      #ffffff05 1px,
+      transparent 1px
+    );
+
+  background-size: 50px 50px;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    black,
+    transparent 85%
+  );
+
+  pointer-events: none;
+}
+
+/* Background glow */
+
+.lg-login-glow {
+  position: absolute;
+
+  top: 48%;
+  left: 50%;
+
+  width: 90%;
+  aspect-ratio: 1;
+
+  transform: translate(-50%, -50%);
+
+  background: radial-gradient(
+    circle,
+    #6366f13d,
+    transparent 68%
+  );
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =============================================
+   LOGO
+============================================= */
+
+.lg-login-brand,
+.lg-login-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lg-login-logo {
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  border-radius: 13px;
+
+  background: linear-gradient(
+    135deg,
+    #8983ff,
+    #5145e5
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 8px 25px #6366f130;
+}
+
+.lg-login-brand h2,
+.lg-login-mobile-brand h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+/* =============================================
+   CENTER BRAND CONTENT
+============================================= */
+
+.lg-login-brand-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+  margin: auto;
+}
+
+.lg-login-visual {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 480px;
+
+  height: clamp(250px, 46vh, 400px);
+}
+
+/* =============================================
+   DECORATIVE RINGS
+============================================= */
+
+.lg-login-ring {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #818cf825;
+
+  pointer-events: none;
+}
+
+.lg-login-ring.ring-one {
+  width: 45%;
+}
+
+.lg-login-ring.ring-two {
+  width: 65%;
+  border-style: dashed;
+}
+
+.lg-login-ring.ring-three {
+  width: 85%;
+}
+
+/* =============================================
+   BACKGROUND INVOICE
+============================================= */
+
+.lg-login-back-invoice {
+  position: absolute;
+
+  width: 185px;
+  height: 240px;
+
+  padding: 20px;
+
+  transform:
+    translateX(-45px)
+    rotate(-12deg);
+
+  border: 1px solid #ffffff18;
+  border-radius: 19px;
+
+  background: #172239;
+  color: #818cf8;
+}
+
+.lg-login-back-invoice span {
+  display: block;
+
+  height: 6px;
+
+  margin-top: 17px;
+
+  border-radius: 6px;
+
+  background: #334155;
+}
+
+/* =============================================
+   MAIN INVOICE
+============================================= */
+
+.lg-login-invoice {
+  position: relative;
+  z-index: 2;
+
+  width: 205px;
+
+  padding: 20px;
+
+  border: 1px solid #ffffff30;
+  border-radius: 20px;
+
+  background: linear-gradient(
+    145deg,
+    #2e3a5a,
+    #151e33
+  );
+
+  box-shadow: 0 25px 60px #00000045;
+}
+
+.lg-login-invoice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  color: #a5b4fc;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.lg-login-invoice h3 {
+  margin-top: 13px;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lg-login-invoice-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+
+  margin-top: 18px;
+  padding: 20px 0;
+
+  border-top: 1px solid #ffffff15;
+  border-bottom: 1px solid #ffffff15;
+}
+
+.lg-login-invoice-lines > div {
+  display: flex;
+  justify-content: space-between;
+}
+
+.lg-login-invoice-lines span {
+  height: 6px;
+  border-radius: 6px;
+  background: #64748b;
+}
+
+.lg-login-invoice-lines span:first-child {
+  width: 48%;
+}
+
+.lg-login-invoice-lines span:last-child {
+  width: 23%;
+  background: #94a3b8;
+}
+
+.lg-login-invoice-total {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  margin-top: 18px;
+}
+
+.lg-login-invoice-total small {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.lg-login-invoice-total strong {
+  font-size: 28px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+/* =============================================
+   FLOATING SECURITY ICON
+============================================= */
+
+.lg-login-floating-shield {
+  position: absolute;
+
+  left: 8%;
+  top: 38%;
+
+  z-index: 3;
+
+  display: grid;
+  place-items: center;
+
+  width: 62px;
+  height: 62px;
+
+  border-radius: 18px;
+  border: 1px solid #818cf850;
+
+  background: #282f56;
+  color: #b4baff;
+
+  box-shadow: 0 15px 30px #00000030;
+}
+
+/* =============================================
+   PAYMENT CONFIRMATION
+============================================= */
+
+.lg-login-payment {
+  position: absolute;
+
+  right: 1%;
+  bottom: 15%;
+
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+  padding: 12px 14px;
+
+  border: 1px solid #34d39940;
+  border-radius: 13px;
+
+  background: #15332f;
+
+  box-shadow: 0 15px 30px #00000030;
+}
+
+.lg-login-payment-icon {
+  display: grid;
+  place-items: center;
+
+  width: 35px;
+  height: 35px;
+
+  border-radius: 10px;
+
+  background: #1d5143;
+  color: #6ee7b7;
+}
+
+.lg-login-payment strong {
+  display: block;
+
+  color: #6ee7b7;
+
+  font-size: 12px;
+}
+
+.lg-login-payment small {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #9cb8b0;
+
+  font-size: 10px;
+}
+
+/* =============================================
+   SIMPLE BRAND HEADING
+============================================= */
+
+.lg-login-brand-caption {
+  text-align: center;
+  margin-top: 20px;
+}
+
+.lg-login-brand-caption h1 {
+  font-size: clamp(28px, 3.3vw, 48px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.8px;
+}
+
+.lg-login-brand-caption p {
+  margin-top: 13px;
+
+  color: #a5b4cf;
+  font-size: 14px;
+}
+
+.lg-login-brand-footer {
+  color: #8494b1;
+  font-size: 11px;
+
+  text-align: center;
+}
+
+/* =============================================
+   RIGHT LOGIN PANEL
+============================================= */
+
+.lg-login-form-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+
+  min-width: 0;
+
+  padding: 24px clamp(20px, 4vw, 65px);
+
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #e9e5fd,
+      transparent 65%
+    ),
+    #f6f7fb;
+}
+
+.lg-login-mobile-brand {
+  display: none;
+}
+
+/* =============================================
+   LOGIN CARD
+============================================= */
+
+.lg-login-card {
+  width: 100%;
+  max-width: 440px;
+
+  padding: clamp(24px, 4vh, 36px);
+
+  border: 1px solid #e1e5ed;
+  border-radius: 25px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 25px 60px -25px #0f172a25;
+}
+
+.lg-login-heading {
+  margin-bottom: 24px;
+}
+
+.lg-login-heading-icon {
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 14px;
+
+  background: #eeecff;
+  color: #5145e5;
+
+  margin-bottom: 14px;
+}
+
+.lg-login-heading h2 {
+  font-size: 32px;
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.2px;
+}
+
+.lg-login-heading p {
+  margin-top: 9px;
+
+  font-size: 13px;
+  color: #64748b;
+}
+
+/* =============================================
+   LOGIN FORM
+============================================= */
+
+.lg-login-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+}
+
+.lg-login-field {
+  min-width: 0;
+}
+
+.lg-login-field label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #334155;
+}
+
+.lg-login-field label span {
+  color: #e11d48;
+}
+
+.lg-login-input-wrapper {
+  position: relative;
+}
+
+.lg-login-input-icon {
+  position: absolute;
+
+  left: 13px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  color: #64748b;
+  pointer-events: none;
+}
+
+.lg-login-input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  height: 45px;
+
+  padding: 0 13px 0 41px;
+
+  border: 1px solid #dce2ea;
+  border-radius: 10px;
+
+  background: #f8fafc;
+  color: #0f172a;
+
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+
+.lg-login-input.has-action {
+  padding-right: 42px;
+}
+
+.lg-login-input::placeholder {
+  color: #94a3b8;
+}
+
+.lg-login-input:focus {
+  background: #ffffff;
+
+  border-color: #818cf8;
+
+  box-shadow: 0 0 0 3px #6366f11c;
+}
+
+.lg-login-input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Password visibility */
+
+.lg-login-password-toggle {
+  position: absolute;
+
+  right: 9px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  display: grid;
+  place-items: center;
+
+  width: 30px;
+  height: 30px;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #64748b;
+  background: transparent;
+
+  cursor: pointer;
+}
+
+.lg-login-password-toggle:hover {
+  background: #eeecff;
+  color: #5145e5;
+}
+
+/* Forgot password */
+
+.lg-login-forgot {
+  display: block;
+
+  text-align: right;
+
+  margin-top: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #5145e5;
+}
+
+/* Organization help text */
+
+.lg-login-hint {
+  margin-top: 6px !important;
+
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+/* =============================================
+   LOGIN BUTTON
+============================================= */
+
+.lg-login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  width: 100%;
+  min-height: 46px;
+
+  padding: 12px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    110deg,
+    #4f46e5,
+    #6953e9
+  );
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 9px 22px #4f46e52b;
+}
+
+.lg-login-submit:hover:not(:disabled) {
+  box-shadow: 0 12px 26px #4f46e545;
+}
+
+.lg-login-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.lg-login-spinner {
+  animation: lg-login-spin 0.8s linear infinite;
+}
+
+@keyframes lg-login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =============================================
+   BOTTOM LINKS
+============================================= */
+
+.lg-login-divider {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  margin: 22px 0 17px;
+}
+
+.lg-login-divider span {
+  flex: 1;
+
+  height: 1px;
+
+  background: #e2e8f0;
+}
+
+.lg-login-divider small {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.lg-login-register {
+  text-align: center;
+
+  color: #64748b;
+  font-size: 12px;
+}
+
+.lg-login-register a {
+  color: #5145e5;
+  font-weight: 700;
+}
+
+.lg-login-resend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin-top: 14px;
+
+  color: #5145e5;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.lg-login-forgot:hover,
+.lg-login-register a:hover,
+.lg-login-resend:hover {
+  color: #3730a3;
+  text-decoration: underline;
+}
+
+/* =============================================
+   KEYBOARD ACCESSIBILITY
+============================================= */
+
+.lg-login-page a:focus-visible,
+.lg-login-page button:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* =============================================
+   SMALL DESKTOP / LAPTOP
+============================================= */
+
+@media (min-width: 1024px) and (max-height: 800px) {
+  .lg-login-brand-panel {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+
+  .lg-login-visual {
+    height: 320px;
+  }
+
+  .lg-login-card {
+    padding: 26px;
+  }
+
+  .lg-login-heading {
+    margin-bottom: 18px;
+  }
+
+  .lg-login-heading-icon {
+    width: 39px;
+    height: 39px;
+
+    margin-bottom: 12px;
+  }
+
+  .lg-login-heading h2 {
+    font-size: 29px;
+  }
+
+  .lg-login-form {
+    gap: 12px;
+  }
+
+  .lg-login-input {
+    height: 42px;
+  }
+
+  .lg-login-divider {
+    margin: 17px 0 13px;
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 650px) {
+  .lg-login-heading-icon {
+    display: none;
+  }
+
+  .lg-login-card {
+    padding: 20px;
+  }
+
+  .lg-login-form-panel {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+
+  .lg-login-visual {
+    height: 270px;
+  }
+
+  .lg-login-brand-caption {
+    margin-top: 8px;
+  }
+
+  .lg-login-brand-caption h1 {
+    font-size: 34px;
+  }
+
+  .lg-login-brand-footer {
+    font-size: 10px;
+  }
+}
+
+/* =============================================
+   TABLET RESPONSIVE
+============================================= */
+
+@media (max-width: 1023px) {
+  .lg-login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .lg-login-brand-panel {
+    display: none;
+  }
+
+  .lg-login-form-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .lg-login-mobile-brand {
+    display: flex;
+  }
+
+  .lg-login-card {
+    max-width: 450px;
+  }
+}
+
+/* =============================================
+   MOBILE RESPONSIVE
+============================================= */
+
+@media (max-width: 480px) {
+  .lg-login-form-panel {
+    padding: 20px 14px;
+    gap: 20px;
+  }
+
+  .lg-login-card {
+    padding: 23px 19px;
+
+    border-radius: 20px;
+  }
+
+  .lg-login-heading h2 {
+    font-size: 28px;
+  }
+
+  .lg-login-input {
+    height: 46px;
+    font-size: 16px;
+  }
+
+  .lg-login-form {
+    gap: 15px;
+  }
+}
+
+/* =============================================
+   REDUCED MOTION
+============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-login-page *,
+  .lg-login-page *::before,
+  .lg-login-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lg-login-spinner {
+    animation: none;
+  }
+}

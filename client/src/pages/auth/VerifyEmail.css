@@ -1,0 +1,1032 @@
+
+/* =============================================
+   VERIFY EMAIL PAGE
+============================================= */
+
+.lg-verify-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  background: #f5f6fc;
+  color: #0f172a;
+
+  font-family: Inter, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+.lg-verify-page *,
+.lg-verify-page *::before,
+.lg-verify-page *::after {
+  box-sizing: border-box;
+}
+
+.lg-verify-page h1,
+.lg-verify-page h2,
+.lg-verify-page h3,
+.lg-verify-page p {
+  margin: 0;
+}
+
+.lg-verify-page a {
+  text-decoration: none;
+}
+
+.lg-verify-page input,
+.lg-verify-page button {
+  font-family: inherit;
+}
+
+/* =============================================
+   LEFT BRAND PANEL
+============================================= */
+
+.lg-verify-brand-panel {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-width: 0;
+
+  padding: clamp(24px, 4vh, 42px)
+    clamp(25px, 4vw, 65px);
+
+  background: linear-gradient(
+    145deg,
+    #090f20,
+    #111a31 55%,
+    #201b49
+  );
+
+  color: #ffffff;
+  overflow: hidden;
+}
+
+/* Background grid */
+
+.lg-verify-grid {
+  position: absolute;
+  inset: 0;
+
+  z-index: -2;
+
+  background-image:
+    linear-gradient(
+      #ffffff05 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      #ffffff05 1px,
+      transparent 1px
+    );
+
+  background-size: 50px 50px;
+
+  mask-image: radial-gradient(
+    ellipse at center,
+    black,
+    transparent 85%
+  );
+
+  pointer-events: none;
+}
+
+/* Background glow */
+
+.lg-verify-glow {
+  position: absolute;
+
+  top: 48%;
+  left: 50%;
+
+  width: 90%;
+  aspect-ratio: 1;
+
+  transform: translate(-50%, -50%);
+
+  background: radial-gradient(
+    circle,
+    #6366f13d,
+    transparent 68%
+  );
+
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* =============================================
+   LOGO
+============================================= */
+
+.lg-verify-brand,
+.lg-verify-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lg-verify-logo {
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+
+  background: linear-gradient(
+    135deg,
+    #8983ff,
+    #5145e5
+  );
+
+  color: #ffffff;
+
+  box-shadow: 0 8px 25px #6366f130;
+}
+
+.lg-verify-brand h2,
+.lg-verify-mobile-brand h2 {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+/* =============================================
+   BRAND CONTENT
+============================================= */
+
+.lg-verify-brand-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  width: 100%;
+
+  margin: auto;
+}
+
+.lg-verify-visual {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 480px;
+
+  height: clamp(260px, 46vh, 390px);
+}
+
+/* =============================================
+   DECORATIVE RINGS
+============================================= */
+
+.lg-verify-ring {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  border: 1px solid #818cf825;
+
+  pointer-events: none;
+}
+
+.lg-verify-ring.ring-one {
+  width: 45%;
+}
+
+.lg-verify-ring.ring-two {
+  width: 65%;
+  border-style: dashed;
+}
+
+.lg-verify-ring.ring-three {
+  width: 85%;
+}
+
+/* =============================================
+   FLOATING EMAIL DOCUMENT
+============================================= */
+
+.lg-verify-document {
+  position: absolute;
+
+  top: 9%;
+  left: 33%;
+
+  z-index: 2;
+
+  width: 175px;
+  height: 220px;
+
+  padding: 22px;
+
+  border: 1px solid #6575a080;
+  border-radius: 18px;
+
+  background: linear-gradient(
+    145deg,
+    #354465,
+    #202b46
+  );
+
+  box-shadow: 0 20px 40px #00000030;
+}
+
+.lg-verify-document-icon {
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
+
+  border-radius: 12px;
+
+  background: #6254b8;
+
+  color: #c7d2fe;
+}
+
+.lg-verify-document-lines {
+  display: flex;
+  flex-direction: column;
+
+  gap: 13px;
+
+  margin-top: 20px;
+}
+
+.lg-verify-document-lines span {
+  display: block;
+
+  width: 100%;
+  height: 6px;
+
+  border-radius: 8px;
+
+  background: #64748b;
+}
+
+.lg-verify-document-lines span:first-child {
+  width: 75%;
+
+  background: #a5b4fc;
+}
+
+.lg-verify-document-lines span:nth-child(3) {
+  width: 85%;
+}
+
+.lg-verify-document-lines span:last-child {
+  width: 60%;
+}
+
+/* =============================================
+   ENVELOPE
+============================================= */
+
+.lg-verify-envelope {
+  position: absolute;
+
+  z-index: 3;
+
+  left: 50%;
+  bottom: 18%;
+
+  width: min(280px, 72%);
+
+  transform: translateX(-50%);
+
+  filter: drop-shadow(
+    0 20px 25px #00000035
+  );
+}
+
+.lg-verify-envelope svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* =============================================
+   FLOATING LOCK ICON
+============================================= */
+
+.lg-verify-floating-lock {
+  position: absolute;
+
+  left: 8%;
+  top: 32%;
+
+  z-index: 4;
+
+  display: grid;
+  place-items: center;
+
+  width: 59px;
+  height: 59px;
+
+  border: 1px solid #818cf850;
+  border-radius: 17px;
+
+  color: #b4baff;
+
+  background: #282f56;
+
+  box-shadow: 0 15px 30px #00000030;
+}
+
+/* =============================================
+   VERIFICATION CONFIRMATION
+============================================= */
+
+.lg-verify-confirmation {
+  position: absolute;
+
+  right: 2%;
+  bottom: 10%;
+
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border: 1px solid #34d39940;
+  border-radius: 13px;
+
+  background: #15332f;
+
+  box-shadow: 0 15px 30px #00000030;
+}
+
+.lg-verify-confirmation-icon {
+  display: grid;
+  place-items: center;
+
+  width: 35px;
+  height: 35px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  background: #1d5143;
+  color: #6ee7b7;
+}
+
+.lg-verify-confirmation strong {
+  display: block;
+
+  color: #6ee7b7;
+
+  font-size: 12px;
+}
+
+.lg-verify-confirmation small {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #9cb8b0;
+
+  font-size: 10px;
+}
+
+/* =============================================
+   MINIMAL BRAND CAPTION
+============================================= */
+
+.lg-verify-brand-caption {
+  text-align: center;
+
+  margin-top: 18px;
+}
+
+.lg-verify-brand-caption h1 {
+  font-size: clamp(28px, 3.3vw, 48px);
+
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.8px;
+}
+
+.lg-verify-brand-caption p {
+  margin-top: 13px;
+
+  color: #a5b4cf;
+
+  font-size: 14px;
+}
+
+.lg-verify-brand-footer {
+  color: #8494b1;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* =============================================
+   RIGHT VERIFICATION PANEL
+============================================= */
+
+.lg-verify-form-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding: 24px clamp(20px, 4vw, 65px);
+
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #e9e5fd,
+      transparent 65%
+    ),
+    #f6f7fb;
+}
+
+.lg-verify-mobile-brand {
+  display: none;
+}
+
+/* =============================================
+   VERIFICATION CARD
+============================================= */
+
+.lg-verify-card {
+  width: 100%;
+  max-width: 440px;
+
+  padding: clamp(25px, 4vh, 36px);
+
+  border: 1px solid #e1e5ed;
+  border-radius: 25px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 25px 60px -25px #0f172a25;
+}
+
+.lg-verify-heading {
+  margin-bottom: 25px;
+}
+
+.lg-verify-heading-icon,
+.lg-verify-success-icon {
+  display: grid;
+  place-items: center;
+
+  width: 48px;
+  height: 48px;
+
+  margin-bottom: 16px;
+
+  border-radius: 14px;
+
+  background: #eeecff;
+  color: #5145e5;
+}
+
+.lg-verify-success-icon {
+  width: 58px;
+  height: 58px;
+
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.lg-verify-heading h2 {
+  font-size: clamp(26px, 2.5vw, 32px);
+
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -1.2px;
+}
+
+.lg-verify-heading p {
+  margin-top: 10px;
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =============================================
+   FORM
+============================================= */
+
+.lg-verify-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+}
+
+.lg-verify-field {
+  min-width: 0;
+}
+
+.lg-verify-field label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  color: #334155;
+}
+
+.lg-verify-field label span {
+  color: #e11d48;
+}
+
+.lg-verify-input-wrapper {
+  position: relative;
+}
+
+.lg-verify-input-icon {
+  position: absolute;
+
+  left: 13px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  color: #64748b;
+
+  pointer-events: none;
+}
+
+.lg-verify-input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 45px;
+
+  padding: 0 13px 0 41px;
+
+  border: 1px solid #dce2ea;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  color: #0f172a;
+
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    background 0.2s;
+}
+
+.lg-verify-input::placeholder {
+  color: #94a3b8;
+}
+
+.lg-verify-input:focus {
+  background: #ffffff;
+
+  border-color: #818cf8;
+
+  box-shadow: 0 0 0 3px #6366f11c;
+}
+
+.lg-verify-input:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* =============================================
+   SUBMIT BUTTON
+============================================= */
+
+.lg-verify-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  width: 100%;
+  min-height: 46px;
+
+  padding: 12px 15px;
+
+  border: none;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    110deg,
+    #4f46e5,
+    #6953e9
+  );
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  box-shadow: 0 9px 22px #4f46e52b;
+
+  transition:
+    box-shadow 0.2s,
+    opacity 0.2s;
+}
+
+.lg-verify-submit:hover:not(:disabled) {
+  box-shadow: 0 12px 26px #4f46e545;
+}
+
+.lg-verify-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Loading animation */
+
+.lg-verify-spinner {
+  animation: lg-verify-spin 0.8s linear infinite;
+}
+
+@keyframes lg-verify-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =============================================
+   HELP MESSAGE
+============================================= */
+
+.lg-verify-help {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 13px;
+
+  margin-top: 20px;
+
+  border: 1px solid #e7e4fc;
+  border-radius: 11px;
+
+  background: #f5f3ff;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.lg-verify-help svg {
+  flex-shrink: 0;
+
+  margin-top: 2px;
+
+  color: #5145e5;
+}
+
+.lg-verify-help a {
+  color: #5145e5;
+  font-weight: 600;
+}
+
+.lg-verify-help a:hover {
+  text-decoration: underline;
+}
+
+/* =============================================
+   BACK TO LOGIN
+============================================= */
+
+.lg-verify-divider {
+  height: 1px;
+
+  background: #e2e8f0;
+
+  margin: 23px 0 18px;
+}
+
+.lg-verify-back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  color: #5145e5;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lg-verify-back:hover {
+  color: #3730a3;
+  text-decoration: underline;
+}
+
+/* =============================================
+   SUCCESS SCREEN
+============================================= */
+
+.lg-verify-result {
+  display: flex;
+  flex-direction: column;
+
+  gap: 17px;
+}
+
+.lg-verify-notice {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 15px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.lg-verify-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.lg-verify-notice.success {
+  color: #047857;
+
+  background: #ecfdf5;
+
+  border-color: #a7f3d0;
+}
+
+.lg-verify-notice.information {
+  color: #4338ca;
+
+  background: #eef2ff;
+
+  border-color: #c7d2fe;
+}
+
+/* Outline button */
+
+.lg-verify-outline {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  width: 100%;
+
+  padding: 12px 14px;
+
+  border: 1px solid #dce2ea;
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: #5145e5;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.lg-verify-outline:hover {
+  border-color: #c7d2fe;
+
+  background: #f5f3ff;
+}
+
+/* =============================================
+   KEYBOARD ACCESSIBILITY
+============================================= */
+
+.lg-verify-page a:focus-visible,
+.lg-verify-page button:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* =============================================
+   COMPACT LAPTOP SCREENS
+============================================= */
+
+@media (min-width: 1024px) and (max-height: 800px) {
+
+  .lg-verify-brand-panel {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+
+  .lg-verify-visual {
+    height: 320px;
+  }
+
+  .lg-verify-card {
+    padding: 27px;
+  }
+
+  .lg-verify-heading {
+    margin-bottom: 20px;
+  }
+
+  .lg-verify-heading-icon {
+    width: 40px;
+    height: 40px;
+
+    margin-bottom: 12px;
+  }
+
+  .lg-verify-heading h2 {
+    font-size: 29px;
+  }
+
+  .lg-verify-form {
+    gap: 15px;
+  }
+
+  .lg-verify-input {
+    height: 42px;
+  }
+
+  .lg-verify-divider {
+    margin: 19px 0 15px;
+  }
+}
+
+/* =============================================
+   SHORT DESKTOP SCREENS
+============================================= */
+
+@media (min-width: 1024px) and (max-height: 650px) {
+
+  .lg-verify-visual {
+    height: 270px;
+  }
+
+  .lg-verify-document {
+    width: 155px;
+    height: 190px;
+
+    padding: 17px;
+  }
+
+  .lg-verify-envelope {
+    width: min(240px, 70%);
+  }
+
+  .lg-verify-brand-caption {
+    margin-top: 8px;
+  }
+
+  .lg-verify-brand-caption h1 {
+    font-size: 34px;
+  }
+
+  .lg-verify-brand-caption p {
+    font-size: 12px;
+  }
+
+  .lg-verify-card {
+    padding: 22px;
+  }
+
+  .lg-verify-form-panel {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
+}
+
+/* =============================================
+   TABLET RESPONSIVE
+============================================= */
+
+@media (max-width: 1023px) {
+
+  .lg-verify-page {
+    grid-template-columns: 1fr;
+  }
+
+  .lg-verify-brand-panel {
+    display: none;
+  }
+
+  .lg-verify-form-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+
+    gap: 24px;
+    padding: 24px;
+  }
+
+  .lg-verify-mobile-brand {
+    display: flex;
+  }
+
+  .lg-verify-card {
+    max-width: 450px;
+  }
+}
+
+/* =============================================
+   MOBILE RESPONSIVE
+============================================= */
+
+@media (max-width: 480px) {
+
+  .lg-verify-form-panel {
+    padding: 20px 14px;
+
+    gap: 20px;
+  }
+
+  .lg-verify-card {
+    padding: 24px 19px;
+
+    border-radius: 20px;
+  }
+
+  .lg-verify-heading h2 {
+    font-size: 27px;
+  }
+
+  .lg-verify-input {
+    height: 46px;
+
+    font-size: 16px;
+  }
+
+  .lg-verify-form {
+    gap: 16px;
+  }
+
+  .lg-verify-help {
+    font-size: 11px;
+  }
+}
+
+/* =============================================
+   REDUCED MOTION ACCESSIBILITY
+============================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .lg-verify-page *,
+  .lg-verify-page *::before,
+  .lg-verify-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .lg-verify-spinner {
+    animation: none;
+  }
+}
