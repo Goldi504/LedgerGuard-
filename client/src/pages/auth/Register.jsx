@@ -41,9 +41,9 @@ function PasswordMeter({ password }) {
             Number(password.length >= 12) +
             Number(
               /[a-z]/.test(password) &&
-              /[A-Z]/.test(password) &&
-              /[0-9\W]/.test(password)
-            )
+                /[A-Z]/.test(password) &&
+                /[0-9\W]/.test(password),
+            ),
         );
 
   const messages = [
@@ -56,35 +56,19 @@ function PasswordMeter({ password }) {
 
   return (
     <div>
-
       <div
         className="lg-auth-password-meter"
         data-strength={strength}
         aria-hidden="true"
       >
-
         {[1, 2, 3, 4].map((n) => (
-
-          <span
-            key={n}
-            className={
-              n <= strength
-                ? "filled"
-                : ""
-            }
-          />
-
+          <span key={n} className={n <= strength ? "filled" : ""} />
         ))}
-
       </div>
 
-      <p
-        className="lg-auth-hint"
-        aria-live="polite"
-      >
+      <p className="lg-auth-hint" aria-live="polite">
         {messages[strength]}
       </p>
-
     </div>
   );
 }
@@ -96,11 +80,9 @@ function PasswordMeter({ password }) {
 export default function Register() {
   const submitting = useRef(false);
 
-  const [loading, setLoading] =
-    useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const [result, setResult] =
-    useState(null);
+  const [result, setResult] = useState(null);
 
   // ========================================
   // FORM STATE
@@ -136,38 +118,25 @@ export default function Register() {
     if (submitting.current) return;
 
     const payload = {
+      organizationName: form.organizationName.trim(),
 
-      organizationName:
-        form.organizationName.trim(),
+      adminName: form.adminName.trim(),
 
-      adminName:
-        form.adminName.trim(),
+      email: form.email.trim().toLowerCase(),
 
-      email:
-        form.email.trim().toLowerCase(),
-
-      password:
-        form.password,
-
+      password: form.password,
     };
 
     // Validate organization details
 
-    if (
-      payload.organizationName.length < 2 ||
-      payload.adminName.length < 2
-    ) {
-      return toast.error(
-        "Enter a valid organization and administrator name"
-      );
+    if (payload.organizationName.length < 2 || payload.adminName.length < 2) {
+      return toast.error("Enter a valid organization and administrator name");
     }
 
     // Validate password
 
     if (payload.password.length < 8) {
-      return toast.error(
-        "Password must contain at least 8 characters"
-      );
+      return toast.error("Password must contain at least 8 characters");
     }
 
     submitting.current = true;
@@ -175,75 +144,49 @@ export default function Register() {
     setLoading(true);
 
     try {
-
-      const { data } =
-        await onboardingAPI.register(payload);
+      const { data } = await onboardingAPI.register(payload);
 
       if (data.success === false) {
-
-        throw new Error(
-          data.message ||
-          "Registration failed"
-        );
-
+        throw new Error(data.message || "Registration failed");
       }
 
       const registration = data.data;
 
       const tenantId =
-        registration?.tenant?.id;
+        registration?.tenant?.id ||
+        registration?.tenant?._id ||
+        registration?.tenantId ||
+        registration?.organizationId;
 
       if (!tenantId) {
-
         throw new Error(
-          "Organization ID missing from response. Check your registration before retrying."
+          "Organization ID missing from response. Check your registration before retrying.",
         );
-
       }
 
-      setResult(registration);
+      localStorage.setItem("lg_last_tenant", tenantId);
 
-      // Save organization ID
-
-      try {
-
-        localStorage.setItem(
-          "lg_last_tenant",
-          tenantId
-        );
-
-      } catch {
-
-        // Organization ID remains visible
-        // for manual copying.
-
-      }
-
-      // Clear password from form state
-
+      setResult({
+        ...registration,
+        tenant: {
+          ...registration.tenant,
+          id: tenantId,
+        },
+      });
       setForm((previous) => ({
         ...previous,
         password: "",
       }));
 
-      toast.success(
-        "Organization registered"
-      );
-
+      toast.success("Organization registered");
     } catch (error) {
-
       toast.error(
-        error.response?.data?.message ||
-          error.message ||
-          "Unable to register"
+        error.response?.data?.message || error.message || "Unable to register",
       );
-
     } finally {
-
       submitting.current = false;
 
       setLoading(false);
-
     }
   }
 
@@ -253,21 +196,11 @@ export default function Register() {
 
   async function copyTenantId() {
     try {
+      await navigator.clipboard.writeText(result.tenant.id);
 
-      await navigator.clipboard.writeText(
-        result.tenant.id
-      );
-
-      toast.success(
-        "Organization ID copied"
-      );
-
+      toast.success("Organization ID copied");
     } catch {
-
-      toast.error(
-        "Please copy the organization ID manually"
-      );
-
+      toast.error("Please copy the organization ID manually");
     }
   }
 
@@ -277,11 +210,8 @@ export default function Register() {
 
   return (
     <AuthLayout variant="register">
-
       {result ? (
-
         <>
-
           {/* Registration success heading */}
 
           <AuthHeading
@@ -292,97 +222,53 @@ export default function Register() {
           />
 
           <div className="lg-auth-result">
-
             {/* Organization ID */}
 
             <div className="lg-auth-id">
+              <small>YOUR ORGANIZATION ID</small>
 
-              <small>
-                YOUR ORGANIZATION ID
-              </small>
-
-              <code>
-                {result.tenant.id}
-              </code>
+              <code>{result.tenant.id}</code>
 
               <button
                 type="button"
                 className="lg-auth-outline"
                 onClick={copyTenantId}
               >
-
                 <Copy size={15} />
-
                 Copy ID
-
               </button>
-
             </div>
 
             {/* Email verification status */}
 
             {result.emailSent ? (
-
-              <div
-                role="status"
-                className="lg-auth-notice success"
-              >
-
-                Check your inbox for the
-                verification email.
-
+              <div role="status" className="lg-auth-notice success">
+                Check your inbox for the verification email.
               </div>
-
             ) : (
-
-              <div
-                role="status"
-                className="lg-auth-notice warning"
-              >
-
-                Verification email delivery
-                was not confirmed. Check your
-                backend development logs or
-                request a new email.
-
+              <div role="status" className="lg-auth-notice warning">
+                Verification email delivery was not confirmed. Check your
+                backend development logs or request a new email.
               </div>
-
             )}
 
             {/* Continue to login */}
 
-            <Link
-              className="lg-auth-submit"
-              to="/login"
-            >
-
+            <Link className="lg-auth-submit" to="/login">
               Continue to login
-
               <ArrowRight size={18} />
-
             </Link>
 
             {/* Resend verification */}
 
-            <Link
-              className="lg-auth-secondary-link"
-              to="/verify?mode=resend"
-            >
-
+            <Link className="lg-auth-secondary-link" to="/verify?mode=resend">
               <MailCheck size={15} />
-
               Resend verification email
-
             </Link>
-
           </div>
-
         </>
-
       ) : (
-
         <>
-
           {/* Registration heading */}
 
           <AuthHeading
@@ -394,11 +280,7 @@ export default function Register() {
 
           {/* Registration form */}
 
-          <form
-            className="lg-auth-form"
-            onSubmit={handleSubmit}
-          >
-
+          <form className="lg-auth-form" onSubmit={handleSubmit}>
             {/* Organization name */}
 
             <AuthField
@@ -447,7 +329,6 @@ export default function Register() {
             {/* Password */}
 
             <div>
-
               <AuthField
                 label="Password"
                 name="password"
@@ -464,52 +345,33 @@ export default function Register() {
 
               {/* Password strength */}
 
-              <PasswordMeter
-                password={form.password}
-              />
-
+              <PasswordMeter password={form.password} />
             </div>
 
             {/* Create organization button */}
 
-            <AuthSubmit
-              loading={loading}
-              busyText="Creating workspace..."
-            >
+            <AuthSubmit loading={loading} busyText="Creating workspace...">
               Create organization
             </AuthSubmit>
-
           </form>
 
           {/* Login link */}
 
           <p className="lg-auth-bottom">
-
             Already registered?{" "}
-
-            <Link
-              className="lg-auth-link"
-              to="/login"
-            >
+            <Link className="lg-auth-link" to="/login">
               Sign in
             </Link>
-
           </p>
 
           {/* Security information */}
 
           <div className="lg-auth-security">
-
             <LockKeyhole size={14} />
-
             Email verification required
-
           </div>
-
         </>
-
       )}
-
     </AuthLayout>
   );
 }
