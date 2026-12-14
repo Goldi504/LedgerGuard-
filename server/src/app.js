@@ -3,9 +3,6 @@ import express from "express";
 import cors from "cors";
 import morgan from "morgan";
 
-// ============================================
-// ROUTE IMPORTS
-// ============================================
 
 import invoiceRoutes from "./routes/invoiceRoutes.js";
 import paymentRoutes from "./routes/paymentRoutes.js";
@@ -24,32 +21,31 @@ import passwordRoutes from "./routes/passwordRoutes.js";
 
 const app = express();
 
-// ============================================
-// TRUST PROXY
-// ============================================
 
 if (process.env.NODE_ENV === "production") {
   app.set("trust proxy", 1);
 }
 
-// ============================================
-// CORS CONFIGURATION
-// ============================================
+
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://ledgerguard-1.onrender.com",
+  process.env.CLIENT_URL,
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173",
-      "https://ledgerguard-1.onrender.com",
-      process.env.CLIENT_URL,
-    ].filter(Boolean),
+    origin: allowedOrigins,
 
     credentials: true,
 
     methods: [
       "GET",
       "POST",
+      "PUT",
       "PATCH",
+      "DELETE",
       "OPTIONS",
     ],
 
@@ -62,7 +58,6 @@ app.use(
     ],
   })
 );
-
 // ============================================
 // STANDARD MIDDLEWARE
 // ============================================

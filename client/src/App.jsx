@@ -31,15 +31,13 @@ import ResetPassword from "./pages/auth/ResetPassword";
 import AcceptInvitation from "./pages/auth/AcceptInvitation";
 import { Toaster } from "react-hot-toast";
 
-import {
-  useTheme,
-} from "./context/ThemeContext";
+import { useTheme } from "./context/ThemeContext";
 
 const App = () => {
   const { isDark } = useTheme();
   return (
-<>
-<Toaster
+    <>
+      <Toaster
         position="top-right"
         reverseOrder={false}
         gutter={12}
@@ -47,17 +45,11 @@ const App = () => {
           duration: 4000,
 
           style: {
-            background: isDark
-              ? "#1e293b"
-              : "#ffffff",
+            background: isDark ? "#1e293b" : "#ffffff",
 
-            color: isDark
-              ? "#f8fafc"
-              : "#0f172a",
+            color: isDark ? "#f8fafc" : "#0f172a",
 
-            border: isDark
-              ? "1px solid #334155"
-              : "1px solid #e2e8f0",
+            border: isDark ? "1px solid #334155" : "1px solid #e2e8f0",
 
             borderRadius: "12px",
 
@@ -98,72 +90,74 @@ const App = () => {
 
           loading: {
             iconTheme: {
-              primary: isDark
-                ? "#818cf8"
-                : "#4f46e5",
+              primary: isDark ? "#818cf8" : "#4f46e5",
 
-              secondary: isDark
-                ? "#334155"
-                : "#e0e7ff",
+              secondary: isDark ? "#334155" : "#e0e7ff",
             },
           },
         }}
       />
 
+      <Routes>
+  {/* Public Routes */}
 
-    
-    <Routes>
-      {/* Public routes */}
+  <Route path="/login" element={<Login />} />
 
-      <Route path="/login" element={<Login />} />
+  <Route path="/register" element={<Register />} />
 
-      <Route path="/register" element={<Register />} />
+  <Route path="/verify" element={<VerifyEmail />} />
 
-      <Route path="/verify" element={<VerifyEmail />} />
+  <Route
+    path="/accept-invitation"
+    element={<AcceptInvitation />}
+  />
+
+  <Route
+    path="/forgot-password"
+    element={<ForgotPassword />}
+  />
+
+  <Route
+    path="/reset-password"
+    element={<ResetPassword />}
+  />
+
+  {/* Protected Routes */}
+
+  <Route element={<ProtectedRoute />}>
+    <Route element={<DashboardLayout />}>
+
+      <Route index element={<Dashboard />} />
+
+      <Route path="/invoices" element={<Invoices />} />
+
       <Route
-  path="/accept-invitation"
-  element={<AcceptInvitation />}
-/>
+        path="/invoices/new"
+        element={<CreateInvoice />}
+      />
 
-<Route
-  path="/forgot-password"
-  element={<ForgotPassword />}
-/>
+      <Route
+        path="/invoices/:id"
+        element={<InvoiceDetails />}
+      />
 
-<Route
-  path="/reset-password"
-  element={<ResetPassword />}
-/>
-
-      {/* Protected routes */}
-
-      <Route element={<ProtectedRoute />}>
-        <Route element={<DashboardLayout />}>
-          <Route index element={<Dashboard />} />
-
-          <Route path="/invoices" element={<Invoices />} />
-
-          <Route path="/invoices/new" element={<CreateInvoice />} />
-
-          <Route path="/invoices/:id" element={<InvoiceDetails />} />
-
-          <Route path="/customers" element={<Customers />} />
-
-          <Route path="/ledger" element={<Transactions />} />
-
-          <Route path="/reports" element={<Reports />} />
-          <Route path="/team" element={<Team />} />
-
-          <Route path="/settings" element={<Settings />} />
-        </Route>
-      </Route>
-
-      {/* Invalid URLs */}
-
-      <Route path="*" element={<NotFound />} />
+      <Route path="/customers" element={<Customers />} />
 
       <Route path="/ledger" element={<Transactions />} />
-    </Routes>
+
+      <Route path="/reports" element={<Reports />} />
+
+      <Route path="/team" element={<Team />} />
+
+      <Route path="/settings" element={<Settings />} />
+
+    </Route>
+  </Route>
+
+  {/* Invalid URLs */}
+
+  <Route path="*" element={<NotFound />} />
+</Routes>
     </>
   );
 };
