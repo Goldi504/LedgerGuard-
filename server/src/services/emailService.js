@@ -1,27 +1,26 @@
 
-import { Resend } from "resend";
 
 // ============================================
 // RESEND CLIENT CONFIGURATION
 // ============================================
 
-let resendClient = null;
+// let resendClient = null;
 
-const getResendClient = () => {
-  const apiKey = process.env.RESEND_API_KEY;
+// const getResendClient = () => {
+//   const apiKey = process.env.RESEND_API_KEY;
 
-  if (!apiKey) {
-    throw new Error(
-      "RESEND_API_KEY is missing in .env"
-    );
-  }
+//   if (!apiKey) {
+//     throw new Error(
+//       "RESEND_API_KEY is missing in .env"
+//     );
+//   }
 
-  if (!resendClient) {
-    resendClient = new Resend(apiKey);
-  }
+//   if (!resendClient) {
+//     resendClient = new Resend(apiKey);
+//   }
 
-  return resendClient;
-};
+//   return resendClient;
+// };
 
 // ============================================
 // HTML ESCAPING HELPER
@@ -40,8 +39,38 @@ const escapeHtml = (value = "") => {
 // EMAIL CONFIGURATION
 // ============================================
 
+// const getEmailConfig = () => {
+//   const from = process.env.RESEND_FROM_EMAIL;
+
+//   const clientUrl =
+//     process.env.CLIENT_URL ||
+//     "http://localhost:5173";
+
+//   const apiBaseUrl =
+//     process.env.API_BASE_URL ||
+//     "http://localhost:5000";
+
+//   if (!from) {
+//     throw new Error(
+//       "RESEND_FROM_EMAIL is missing in .env"
+//     );
+//   }
+
+//   return {
+//     from,
+//     clientUrl,
+//     apiBaseUrl,
+//   };
+// };
 const getEmailConfig = () => {
-  const from = process.env.RESEND_FROM_EMAIL;
+  const apiKey = process.env.BREVO_API_KEY;
+
+  const senderEmail =
+    process.env.BREVO_SENDER_EMAIL;
+
+  const senderName =
+    process.env.BREVO_SENDER_NAME ||
+    "LedgerGuard";
 
   const clientUrl =
     process.env.CLIENT_URL ||
@@ -51,14 +80,22 @@ const getEmailConfig = () => {
     process.env.API_BASE_URL ||
     "http://localhost:5000";
 
-  if (!from) {
+  if (!apiKey) {
     throw new Error(
-      "RESEND_FROM_EMAIL is missing in .env"
+      "BREVO_API_KEY is missing in .env"
+    );
+  }
+
+  if (!senderEmail) {
+    throw new Error(
+      "BREVO_SENDER_EMAIL is missing in .env"
     );
   }
 
   return {
-    from,
+    apiKey,
+    senderEmail,
+    senderName,
     clientUrl,
     apiBaseUrl,
   };
@@ -292,12 +329,60 @@ const emailTemplate = ({
 // COMMON SEND EMAIL FUNCTION
 // ============================================
 
+// const sendEmail = async ({
+//   to,
+//   subject,
+//   html,
+//   text,
+// }) => {
+//   if (
+//     typeof to !== "string" ||
+//     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)
+//   ) {
+//     throw new Error(
+//       "Invalid recipient email address"
+//     );
+//   }
+
+//   const { from } = getEmailConfig();
+
+//   const resend = getResendClient();
+
+//   const { data, error } =
+//     await resend.emails.send({
+//       from,
+//       to,
+//       subject,
+//       html,
+//       text,
+//     });
+
+//   if (error) {
+//     throw new Error(
+//       error.message || "Email sending failed"
+//     );
+//   }
+
+//   console.log(
+//     "[Email] Provider accepted email:",
+//     data?.id
+//   );
+
+//   return data;
+// };
+
+// ============================================
+// COMMON BREVO EMAIL SENDING FUNCTION
+// ============================================
+
 const sendEmail = async ({
   to,
   subject,
   html,
   text,
 }) => {
+  // Validate recipient email
+
   if (
     typeof to !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)
@@ -307,32 +392,95 @@ const sendEmail = async ({
     );
   }
 
-  const { from } = getEmailConfig();
+  const {
+    apiKey,
+    senderEmail,
+    senderName,
+  } = getEmailConfig();
 
-  const resend = getResendClient();
+  try {
+    const response = await fetch(
+      "https://api.brevo.com/v3/smtp/email",
+      {
+        method: "POST",
 
-  const { data, error } =
-    await resend.emails.send({
-      from,
-      to,
-      subject,
-      html,
-      text,
-    });
+        headers: {
+          accept: "application/json",
 
-  if (error) {
-    throw new Error(
-      error.message || "Email sending failed"
+          "content-type": "application/json",
+
+          "api-key": apiKey,
+        },
+
+        body: JSON.stringify({
+          sender: {
+            name: senderName,
+
+            email: senderEmail,
+          },
+
+          to: [
+            {
+              email: to.trim(),
+            },
+          ],
+
+          subject,
+
+          htmlContent: html,
+
+          textContent: text,
+        }),
+
+        signal: AbortSignal.timeout(15000),
+      }
     );
+
+    const data = await response
+      .json()
+      .catch(() => ({}));
+
+    // Check Brevo API response
+
+    if (!response.ok) {
+      const error = new Error(
+        data.message ||
+        "Brevo email sending failed"
+      );
+
+      error.providerStatus = response.status;
+
+      error.providerCode = data.code;
+
+      throw error;
+    }
+
+    console.log(
+      "[Brevo] Email accepted:",
+      data.messageId
+    );
+
+    // Keep compatibility with previous
+    // LedgerGuard reminder service.
+
+    return {
+      id: data.messageId,
+      messageId: data.messageId,
+      success: true,
+    };
+
+  } catch (error) {
+    console.error(
+      "[Brevo] Email sending failed:",
+      error.providerStatus || "",
+      error.providerCode || "",
+      error.message
+    );
+
+    throw error;
   }
-
-  console.log(
-    "[Email] Provider accepted email:",
-    data?.id
-  );
-
-  return data;
 };
+
 
 // ============================================
 // 1. ORGANIZATION EMAIL VERIFICATION
